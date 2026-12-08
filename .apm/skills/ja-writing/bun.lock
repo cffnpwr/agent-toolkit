@@ -7,7 +7,7 @@
       "dependencies": {
         "@cffnpwr/textlint-filter-rule-code-comments": "1.0.0",
         "@cffnpwr/textlint-plugin-comments": "1.0.0",
-        "@cffnpwr/textlint-rule-preset-ja-writing-extras": "1.1.2",
+        "@cffnpwr/textlint-rule-preset-ja-writing-extras": "2.0.0",
         "@textlint-ja/textlint-rule-no-dropping-i": "3.0.1",
         "@textlint-ja/textlint-rule-no-insert-dropping-sa": "2.0.2",
         "@textlint-ja/textlint-rule-no-insert-re": "1.0.3",
@@ -53,17 +53,33 @@
 
     "@cffnpwr/textlint-plugin-comments": ["@cffnpwr/textlint-plugin-comments@1.0.0", "", { "dependencies": { "ts-pattern": "5.9.2", "web-tree-sitter": "0.27.1" }, "peerDependencies": { "textlint": ">=12.1.0 <16.0.0" } }, "sha512-IHXXOHxNa7ilMHsgmekCurZDKlT8Hk1tnRkW6Czj0YcIZmcCMSF2vJS5v18LxpP1gbJPaqxqErgjPd+4SYCVSw=="],
 
-    "@cffnpwr/textlint-rule-no-arbitrary-line-break": ["@cffnpwr/textlint-rule-no-arbitrary-line-break@1.2.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.3.0", "arktype": "2.2.9" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-5n66/x6Bo2hv55ZpBYS89t1O/sbkfS6ZmP4WfYMUBzvIf+wyohXbgjBpa3ru1BfMzYoZdMvfAUIw/bhQdOz/yA=="],
+    "@cffnpwr/textlint-rule-no-arbitrary-line-break": ["@cffnpwr/textlint-rule-no-arbitrary-line-break@1.3.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "arktype": "2.2.10" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-eMx+2qtVjEVzcJtiFVX/qsM/lf/LHFBfTVzY8he6JOgKpg6vYBg488gfOh+IOlyXWPlWjAE/mN7Noy87dvgTiQ=="],
 
-    "@cffnpwr/textlint-rule-no-dash": ["@cffnpwr/textlint-rule-no-dash@1.2.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.3.0", "@textlint/regexp-string-matcher": "2.0.2", "arktype": "2.2.9", "ts-pattern": "5.9.2" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-Vpc8ZDKgxCe7SHR0ZHYUfnrTnEuYLrZOte3dhbfNUnh/eHSpWX7CdI+25KXmtwOppPZV9iQuxl8Afr8+BrPGpQ=="],
+    "@cffnpwr/textlint-rule-no-chained-continuative": ["@cffnpwr/textlint-rule-no-chained-continuative@1.0.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "arktype": "2.2.10", "kuromojin": "3.1.0", "sentence-splitter": "5.1.0" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-nNEN6Xoch2gs7ImA6eIZ3XMgXnQJlLzw8wqyUhBcXv8/n9Yb8No1jzf6RHGuNowwtP9i6XmpvC84KBkQGcbECw=="],
 
-    "@cffnpwr/textlint-rule-no-doubled-additive-conjunction": ["@cffnpwr/textlint-rule-no-doubled-additive-conjunction@1.1.2", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.3.0", "arktype": "2.2.9", "sentence-splitter": "5.0.1" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-rBgVSfjdKaozJtGqYJVqpv+rydIujjXe6SlghfK36cZbkTVKpY4VdOtIl7JhBQ3dgfrZ7BbHQWsfbpWWJrvzOA=="],
+    "@cffnpwr/textlint-rule-no-dash": ["@cffnpwr/textlint-rule-no-dash@1.3.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "@textlint/regexp-string-matcher": "2.0.4", "arktype": "2.2.10", "ts-pattern": "5.9.2" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-/39zfoiofQo+xSFGj2lcBK3DEom6V+wsALUpr7NgA0UYME2K6+q+yrlyqa5s7HaYul/piiCaLLx8HCxyDI5XEg=="],
 
-    "@cffnpwr/textlint-rule-preset-ja-writing-extras": ["@cffnpwr/textlint-rule-preset-ja-writing-extras@1.1.2", "", { "dependencies": { "@cffnpwr/textlint-rule-no-arbitrary-line-break": "1.2.0", "@cffnpwr/textlint-rule-no-dash": "1.2.0", "@cffnpwr/textlint-rule-no-doubled-additive-conjunction": "1.1.2", "@cffnpwr/textlint-rule-sentence-per-line": "1.2.1" } }, "sha512-LHS9z80XKZ2qe8XPk1zQzjsSMriWaFeJ1tg9/ia5Pa6Gg9xokpPsY83h9opzz/zHDXbQbyiTJuBgrMMVvPsUxA=="],
+    "@cffnpwr/textlint-rule-no-doubled-additive-conjunction": ["@cffnpwr/textlint-rule-no-doubled-additive-conjunction@1.2.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "arktype": "2.2.10", "sentence-splitter": "5.1.0" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-bycLdMtwTMUlb14H0QY5jJxWbUizG0usK9QWrSebyNgWJyAdYL/re67saGJITMum10XcBJHJ7YPvYDy02yh+8Q=="],
 
-    "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": ["@cffnpwr/textlint-rule-preset-ja-writing-extras-shared@1.3.0", "", { "dependencies": { "textlint-util-to-string": "3.3.4", "unist-util-map": "4.0.0" } }, "sha512-3A2PrHHfyShI4GJxQ9FGdoxL/E7T+SwMBCmwtknb/achfyU90GD2YuEfBmyzfN0EkOhjJNg69I7h6HWTzgWecw=="],
+    "@cffnpwr/textlint-rule-no-emoji": ["@cffnpwr/textlint-rule-no-emoji@1.0.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "arktype": "2.2.10" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-2aUiAsEPTQKqAKgkbwu/6FXseAm1G7Z7Pu36WweqcaNKSFUNsQO8JhcPkODPQ6Tkc3fYsIFH2J3oxdda9QkG/g=="],
 
-    "@cffnpwr/textlint-rule-sentence-per-line": ["@cffnpwr/textlint-rule-sentence-per-line@1.2.1", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.3.0", "arktype": "2.2.9", "sentence-splitter": "5.0.1" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-ZnSXmEYqLCVmckKdqZdQPj+2IxUQPCM9TgIoD9IvBJ+ZYL4zoGjlJtDiHH924qgia1HQEEkyMvcDW2ovCGcUBA=="],
+    "@cffnpwr/textlint-rule-no-mixed-sentence-style": ["@cffnpwr/textlint-rule-no-mixed-sentence-style@1.0.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "arktype": "2.2.10", "kuromojin": "3.1.0", "sentence-splitter": "5.1.0" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-W1iiSLbD3FBwtPvFTkkGp9s9O2SKqu/pRvpEfHuG+niLjXGqiZnihMoEEK1RvBcWWVBZuDTL1imH5/HcWJiLiQ=="],
+
+    "@cffnpwr/textlint-rule-no-numbered-heading": ["@cffnpwr/textlint-rule-no-numbered-heading@1.0.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "@textlint/regexp-string-matcher": "2.0.4", "arktype": "2.2.10" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-6mZP8kIKQSyXNG/LTBndJgX4ExQubknkHdarIm6wgf4amI1RG6g8Glq0VXD+qc9Mh284cabko11A5UIJDxA/rw=="],
+
+    "@cffnpwr/textlint-rule-no-single-child-heading": ["@cffnpwr/textlint-rule-no-single-child-heading@1.0.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "arktype": "2.2.10" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-7W4xcyQ1apoVUFUXCuvzRK3/uI6J9nYpSbrY9qhwCtdj/+vKaOBcXGaxZNFGexuiDud68Bgn4Cl0WAEvvyIvag=="],
+
+    "@cffnpwr/textlint-rule-no-successive-no-particle": ["@cffnpwr/textlint-rule-no-successive-no-particle@1.0.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "arktype": "2.2.10", "kuromojin": "3.1.0" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-Q7ATPGoFE6jgCC6tTq72cwfxaVGCgp94b08V5O3FcJ6sDdawJ/5LJJJnT7Ujooy5FyRrAhaE0F7zldVy5c3Abg=="],
+
+    "@cffnpwr/textlint-rule-no-successive-sentence-ending": ["@cffnpwr/textlint-rule-no-successive-sentence-ending@1.0.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "arktype": "2.2.10", "kuromojin": "3.1.0", "sentence-splitter": "5.1.0" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-0mRWf8ZOxv/shLI+HSaBaR9vx0x1bsd1VRw5KxXtuPuJMDqDOG2QQEEuFbCSZDVagqFGMVlG750fMtfDFm3cFQ=="],
+
+    "@cffnpwr/textlint-rule-nominal-list-item": ["@cffnpwr/textlint-rule-nominal-list-item@1.0.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "arktype": "2.2.10", "kuromojin": "3.1.0" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-ndJmRkBoaT8Lo8+6BMdqkcGy4zhcSnQCC0KRJFU2wIHH26bNvaBdKTyLA+XXX9j7OGZW79QjBSahjl/vOPSR4Q=="],
+
+    "@cffnpwr/textlint-rule-preset-ja-writing-extras": ["@cffnpwr/textlint-rule-preset-ja-writing-extras@2.0.0", "", { "dependencies": { "@cffnpwr/textlint-rule-no-arbitrary-line-break": "1.3.0", "@cffnpwr/textlint-rule-no-chained-continuative": "1.0.0", "@cffnpwr/textlint-rule-no-dash": "1.3.0", "@cffnpwr/textlint-rule-no-doubled-additive-conjunction": "1.2.0", "@cffnpwr/textlint-rule-no-emoji": "1.0.0", "@cffnpwr/textlint-rule-no-mixed-sentence-style": "1.0.0", "@cffnpwr/textlint-rule-no-numbered-heading": "1.0.0", "@cffnpwr/textlint-rule-no-single-child-heading": "1.0.0", "@cffnpwr/textlint-rule-no-successive-no-particle": "1.0.0", "@cffnpwr/textlint-rule-no-successive-sentence-ending": "1.0.0", "@cffnpwr/textlint-rule-nominal-list-item": "1.0.0", "@cffnpwr/textlint-rule-sentence-per-line": "1.3.0" } }, "sha512-PVeyONoXLQEw1J/NK2ulYEViyPkNHaDhMnisVbOJ5DSvDmeR3s90XkCz2KF0pEuoPTVnJYeJ8cN0I+C8xSI4ZQ=="],
+
+    "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": ["@cffnpwr/textlint-rule-preset-ja-writing-extras-shared@1.4.0", "", { "dependencies": { "textlint-util-to-string": "3.3.6", "unist-util-map": "4.0.0" } }, "sha512-1PbPbBRfEUoaU0LI4bVeB6B5PF/+xabLoydI+aC8nSPwOEgTd5Z/FRgZnAbJk/NQX9HOmsZXRiKrp8U5hU9yxA=="],
+
+    "@cffnpwr/textlint-rule-sentence-per-line": ["@cffnpwr/textlint-rule-sentence-per-line@1.3.0", "", { "dependencies": { "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared": "1.4.0", "arktype": "2.2.10", "sentence-splitter": "5.1.0" }, "peerDependencies": { "textlint": ">=15.0.0" } }, "sha512-U9lEikDSoeRfcWbZAnI9HS3YQWxrpGVCPL1dIhhQpWZozuVXxJ+KWWdi3/aj7LqFtF8MEwc2hl7D0CENs3OuNg=="],
 
     "@keyv/bigmap": ["@keyv/bigmap@1.3.1", "", { "dependencies": { "hashery": "^1.4.0", "hookified": "^1.15.0" }, "peerDependencies": { "keyv": "^5.6.0" } }, "sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ=="],
 
@@ -609,7 +625,7 @@
 
     "semver": ["semver@7.8.5", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
 
-    "sentence-splitter": ["sentence-splitter@5.0.1", "", { "dependencies": { "@textlint/ast-node-types": "^13.4.1", "structured-source": "^4.0.0" } }, "sha512-Eu9l95hQfI0WdhXTznuBzqsFjTuL6UnPq341Ro1s2bjE3DMoBuhE0wk4z+rwbwVXfOAeuOQM0UF30HR2+66VuQ=="],
+    "sentence-splitter": ["sentence-splitter@5.1.0", "", { "dependencies": { "@textlint/ast-node-types": "^15.8.0" } }, "sha512-Zt4F1K7KF3QQQOVgdJ0Of6WYGI9t3aSiGRI6/DpXj1FXvL5wiOobhRbYceDZnNmnuYWfwd4l+wfyLB+nUax5ow=="],
 
     "set-function-length": ["set-function-length@1.2.2", "", { "dependencies": { "define-data-property": "^1.1.4", "es-errors": "^1.3.0", "function-bind": "^1.1.2", "get-intrinsic": "^1.2.4", "gopd": "^1.0.1", "has-property-descriptors": "^1.0.2" } }, "sha512-pgRc4hJ4/sNjWCSS9AmnS40x3bNMDTknHgL5UaMBTMyJnU90EgWh1Rz+MC9eFu4BuN/UwZjKQuY/1v3rM7HMfg=="],
 
@@ -825,9 +841,37 @@
 
     "zwitch": ["zwitch@1.0.5", "", {}, "sha512-V50KMwwzqJV0NpZIZFwfOD5/lyny3WlSzRiXgA0G7VUnRlqttta1L6UQIHzd6EuBY/cHGfwTIck7w1yH6Q5zUw=="],
 
-    "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared/textlint-util-to-string": ["textlint-util-to-string@3.3.4", "", { "dependencies": { "@textlint/ast-node-types": "^13.4.1", "rehype-parse": "^6.0.1", "structured-source": "^4.0.0", "unified": "^8.4.0" } }, "sha512-XF4Qfw0ES+czKy03BwuvBUoXC8NAg920VuRxW0pd72fW76zMeMbPI/bRN5PHq3SbCdOm7U69/Pk+DX34xqIYqA=="],
+    "@cffnpwr/textlint-rule-no-arbitrary-line-break/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+
+    "@cffnpwr/textlint-rule-no-chained-continuative/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+
+    "@cffnpwr/textlint-rule-no-dash/@textlint/regexp-string-matcher": ["@textlint/regexp-string-matcher@2.0.4", "", {}, "sha512-wK/RrUO/UsfxKa/Flhu2583n2Om38w4Ds5uh4nMedIX/+wL1uL9FH8vgK9YDlsO4jNkp5LbjTp5XDnQTd1VYPg=="],
+
+    "@cffnpwr/textlint-rule-no-dash/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+
+    "@cffnpwr/textlint-rule-no-doubled-additive-conjunction/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+
+    "@cffnpwr/textlint-rule-no-emoji/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+
+    "@cffnpwr/textlint-rule-no-mixed-sentence-style/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+
+    "@cffnpwr/textlint-rule-no-numbered-heading/@textlint/regexp-string-matcher": ["@textlint/regexp-string-matcher@2.0.4", "", {}, "sha512-wK/RrUO/UsfxKa/Flhu2583n2Om38w4Ds5uh4nMedIX/+wL1uL9FH8vgK9YDlsO4jNkp5LbjTp5XDnQTd1VYPg=="],
+
+    "@cffnpwr/textlint-rule-no-numbered-heading/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+
+    "@cffnpwr/textlint-rule-no-single-child-heading/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+
+    "@cffnpwr/textlint-rule-no-successive-no-particle/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+
+    "@cffnpwr/textlint-rule-no-successive-sentence-ending/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+
+    "@cffnpwr/textlint-rule-nominal-list-item/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
+
+    "@cffnpwr/textlint-rule-sentence-per-line/arktype": ["arktype@2.2.10", "", { "dependencies": { "@ark/schema": "0.56.9", "@ark/util": "0.56.9", "arkregex": "0.0.15" } }, "sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA=="],
 
     "@textlint-ja/textlint-rule-no-synonyms/textlint-rule-helper": ["textlint-rule-helper@2.5.0", "", { "dependencies": { "@textlint/ast-node-types": "^15.2.1", "structured-source": "^4.0.0", "unist-util-visit": "^2.0.3" } }, "sha512-QIbFPtyqLy0g5BJn8mryk9iHzGYicNaFIpLFPiEnb4RXxrEGeQ2W2aARQ9yEXLIAqo+OwK4ndWBAWkbgJEPzTQ=="],
+
+    "@textlint-rule/textlint-rule-no-unmatched-pair/sentence-splitter": ["sentence-splitter@5.0.1", "", { "dependencies": { "@textlint/ast-node-types": "^13.4.1", "structured-source": "^4.0.0" } }, "sha512-Eu9l95hQfI0WdhXTznuBzqsFjTuL6UnPq341Ro1s2bjE3DMoBuhE0wk4z+rwbwVXfOAeuOQM0UF30HR2+66VuQ=="],
 
     "@textlint-rule/textlint-rule-no-unmatched-pair/textlint-rule-helper": ["textlint-rule-helper@2.5.0", "", { "dependencies": { "@textlint/ast-node-types": "^15.2.1", "structured-source": "^4.0.0", "unist-util-visit": "^2.0.3" } }, "sha512-QIbFPtyqLy0g5BJn8mryk9iHzGYicNaFIpLFPiEnb4RXxrEGeQ2W2aARQ9yEXLIAqo+OwK4ndWBAWkbgJEPzTQ=="],
 
@@ -848,8 +892,6 @@
     "prh/diff": ["diff@9.0.0", "", {}, "sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw=="],
 
     "qified/hookified": ["hookified@2.2.0", "", {}, "sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA=="],
-
-    "sentence-splitter/@textlint/ast-node-types": ["@textlint/ast-node-types@13.4.1", "", {}, "sha512-qrZyhCh8Ekk6nwArx3BROybm9BnX6vF7VcZbijetV/OM3yfS4rTYhoMWISmhVEP2H2re0CtWEyMl/XF+WdvVLQ=="],
 
     "string-width/emoji-regex": ["emoji-regex@8.0.0", "", {}, "sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A=="],
 
@@ -887,17 +929,11 @@
 
     "textlint-rule-ja-unnatural-alphabet/@textlint/regexp-string-matcher": ["@textlint/regexp-string-matcher@1.1.1", "", { "dependencies": { "escape-string-regexp": "^2.0.0", "execall": "^2.0.0", "lodash.sortby": "^4.7.0", "lodash.uniq": "^4.5.0", "lodash.uniqwith": "^4.5.0", "to-regex": "^3.0.2" } }, "sha512-rrNUCKGKYBrZALotSF8D5A8xD05VHX6kxv0BP805Ig2M73Ha6LK+de31+ZocGm4CO+sikVFYyMCPPJhp7bCXcw=="],
 
+    "textlint-rule-max-comma/sentence-splitter": ["sentence-splitter@5.0.1", "", { "dependencies": { "@textlint/ast-node-types": "^13.4.1", "structured-source": "^4.0.0" } }, "sha512-Eu9l95hQfI0WdhXTznuBzqsFjTuL6UnPq341Ro1s2bjE3DMoBuhE0wk4z+rwbwVXfOAeuOQM0UF30HR2+66VuQ=="],
+
     "textlint-rule-max-comma/textlint-util-to-string": ["textlint-util-to-string@3.3.4", "", { "dependencies": { "@textlint/ast-node-types": "^13.4.1", "rehype-parse": "^6.0.1", "structured-source": "^4.0.0", "unified": "^8.4.0" } }, "sha512-XF4Qfw0ES+czKy03BwuvBUoXC8NAg920VuRxW0pd72fW76zMeMbPI/bRN5PHq3SbCdOm7U69/Pk+DX34xqIYqA=="],
 
     "textlint-rule-max-kanji-continuous-len/textlint-rule-helper": ["textlint-rule-helper@2.5.0", "", { "dependencies": { "@textlint/ast-node-types": "^15.2.1", "structured-source": "^4.0.0", "unist-util-visit": "^2.0.3" } }, "sha512-QIbFPtyqLy0g5BJn8mryk9iHzGYicNaFIpLFPiEnb4RXxrEGeQ2W2aARQ9yEXLIAqo+OwK4ndWBAWkbgJEPzTQ=="],
-
-    "textlint-rule-max-ten/sentence-splitter": ["sentence-splitter@5.1.0", "", { "dependencies": { "@textlint/ast-node-types": "^15.8.0" } }, "sha512-Zt4F1K7KF3QQQOVgdJ0Of6WYGI9t3aSiGRI6/DpXj1FXvL5wiOobhRbYceDZnNmnuYWfwd4l+wfyLB+nUax5ow=="],
-
-    "textlint-rule-no-doubled-conjunction/sentence-splitter": ["sentence-splitter@5.1.0", "", { "dependencies": { "@textlint/ast-node-types": "^15.8.0" } }, "sha512-Zt4F1K7KF3QQQOVgdJ0Of6WYGI9t3aSiGRI6/DpXj1FXvL5wiOobhRbYceDZnNmnuYWfwd4l+wfyLB+nUax5ow=="],
-
-    "textlint-rule-no-doubled-conjunctive-particle-ga/sentence-splitter": ["sentence-splitter@5.1.0", "", { "dependencies": { "@textlint/ast-node-types": "^15.8.0" } }, "sha512-Zt4F1K7KF3QQQOVgdJ0Of6WYGI9t3aSiGRI6/DpXj1FXvL5wiOobhRbYceDZnNmnuYWfwd4l+wfyLB+nUax5ow=="],
-
-    "textlint-rule-no-doubled-joshi/sentence-splitter": ["sentence-splitter@5.1.0", "", { "dependencies": { "@textlint/ast-node-types": "^15.8.0" } }, "sha512-Zt4F1K7KF3QQQOVgdJ0Of6WYGI9t3aSiGRI6/DpXj1FXvL5wiOobhRbYceDZnNmnuYWfwd4l+wfyLB+nUax5ow=="],
 
     "textlint-rule-no-exclamation-question-mark/@textlint/regexp-string-matcher": ["@textlint/regexp-string-matcher@1.1.1", "", { "dependencies": { "escape-string-regexp": "^2.0.0", "execall": "^2.0.0", "lodash.sortby": "^4.7.0", "lodash.uniq": "^4.5.0", "lodash.uniqwith": "^4.5.0", "to-regex": "^3.0.2" } }, "sha512-rrNUCKGKYBrZALotSF8D5A8xD05VHX6kxv0BP805Ig2M73Ha6LK+de31+ZocGm4CO+sikVFYyMCPPJhp7bCXcw=="],
 
@@ -921,6 +957,8 @@
 
     "textlint-rule-prh/textlint-rule-helper": ["textlint-rule-helper@2.5.0", "", { "dependencies": { "@textlint/ast-node-types": "^15.2.1", "structured-source": "^4.0.0", "unist-util-visit": "^2.0.3" } }, "sha512-QIbFPtyqLy0g5BJn8mryk9iHzGYicNaFIpLFPiEnb4RXxrEGeQ2W2aARQ9yEXLIAqo+OwK4ndWBAWkbgJEPzTQ=="],
 
+    "textlint-rule-sentence-length/sentence-splitter": ["sentence-splitter@5.0.1", "", { "dependencies": { "@textlint/ast-node-types": "^13.4.1", "structured-source": "^4.0.0" } }, "sha512-Eu9l95hQfI0WdhXTznuBzqsFjTuL6UnPq341Ro1s2bjE3DMoBuhE0wk4z+rwbwVXfOAeuOQM0UF30HR2+66VuQ=="],
+
     "textlint-rule-sentence-length/textlint-rule-helper": ["textlint-rule-helper@2.5.0", "", { "dependencies": { "@textlint/ast-node-types": "^15.2.1", "structured-source": "^4.0.0", "unist-util-visit": "^2.0.3" } }, "sha512-QIbFPtyqLy0g5BJn8mryk9iHzGYicNaFIpLFPiEnb4RXxrEGeQ2W2aARQ9yEXLIAqo+OwK4ndWBAWkbgJEPzTQ=="],
 
     "textlint-rule-sentence-length/textlint-util-to-string": ["textlint-util-to-string@3.3.4", "", { "dependencies": { "@textlint/ast-node-types": "^13.4.1", "rehype-parse": "^6.0.1", "structured-source": "^4.0.0", "unified": "^8.4.0" } }, "sha512-XF4Qfw0ES+czKy03BwuvBUoXC8NAg920VuRxW0pd72fW76zMeMbPI/bRN5PHq3SbCdOm7U69/Pk+DX34xqIYqA=="],
@@ -939,7 +977,79 @@
 
     "vfile/is-buffer": ["is-buffer@2.0.5", "", {}, "sha512-i2R6zNFDwgEHJyQUtJEk0XFi1i0dPFn/oqjK3/vPCcDeJvW5NQ83V8QbicfF1SupOaB0h8ntgBC2YiE7dfyctQ=="],
 
-    "@cffnpwr/textlint-rule-preset-ja-writing-extras-shared/textlint-util-to-string/@textlint/ast-node-types": ["@textlint/ast-node-types@13.4.1", "", {}, "sha512-qrZyhCh8Ekk6nwArx3BROybm9BnX6vF7VcZbijetV/OM3yfS4rTYhoMWISmhVEP2H2re0CtWEyMl/XF+WdvVLQ=="],
+    "@cffnpwr/textlint-rule-no-arbitrary-line-break/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-no-arbitrary-line-break/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-no-arbitrary-line-break/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@cffnpwr/textlint-rule-no-chained-continuative/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-no-chained-continuative/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-no-chained-continuative/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@cffnpwr/textlint-rule-no-dash/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-no-dash/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-no-dash/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@cffnpwr/textlint-rule-no-doubled-additive-conjunction/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-no-doubled-additive-conjunction/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-no-doubled-additive-conjunction/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@cffnpwr/textlint-rule-no-emoji/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-no-emoji/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-no-emoji/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@cffnpwr/textlint-rule-no-mixed-sentence-style/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-no-mixed-sentence-style/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-no-mixed-sentence-style/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@cffnpwr/textlint-rule-no-numbered-heading/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-no-numbered-heading/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-no-numbered-heading/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@cffnpwr/textlint-rule-no-single-child-heading/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-no-single-child-heading/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-no-single-child-heading/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@cffnpwr/textlint-rule-no-successive-no-particle/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-no-successive-no-particle/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-no-successive-no-particle/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@cffnpwr/textlint-rule-no-successive-sentence-ending/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-no-successive-sentence-ending/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-no-successive-sentence-ending/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@cffnpwr/textlint-rule-nominal-list-item/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-nominal-list-item/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-nominal-list-item/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@cffnpwr/textlint-rule-sentence-per-line/arktype/@ark/schema": ["@ark/schema@0.56.9", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-3kFUweE9PagqzEC9FEOirBRrVxBj0D6o8UiZDDrCyrcaBepRFHjUezf6MuTk8mKfJ4NKzSsaUCOVK+jzcm+dPw=="],
+
+    "@cffnpwr/textlint-rule-sentence-per-line/arktype/@ark/util": ["@ark/util@0.56.9", "", {}, "sha512-/yA1me+AMmI75VaQ5owz1A1owopAJ0ZZFXy9SI1Q69kErJfxuglQBYjGeOTFyygJjZ9Rf4UjCtD5XTuEiNiGHw=="],
+
+    "@cffnpwr/textlint-rule-sentence-per-line/arktype/arkregex": ["arkregex@0.0.15", "", { "dependencies": { "@ark/util": "0.56.9" } }, "sha512-mu9vS4b8kTipqr2AfVIL1NYhGH47CZgPdYFzB762lu4/dsxm7hmNsN3ayDahcM9OhepOpTQc+W744yh4KE+mAw=="],
+
+    "@textlint-rule/textlint-rule-no-unmatched-pair/sentence-splitter/@textlint/ast-node-types": ["@textlint/ast-node-types@13.4.1", "", {}, "sha512-qrZyhCh8Ekk6nwArx3BROybm9BnX6vF7VcZbijetV/OM3yfS4rTYhoMWISmhVEP2H2re0CtWEyMl/XF+WdvVLQ=="],
 
     "@textlint/markdown-to-ast/unified/is-buffer": ["is-buffer@2.0.5", "", {}, "sha512-i2R6zNFDwgEHJyQUtJEk0XFi1i0dPFn/oqjK3/vPCcDeJvW5NQ83V8QbicfF1SupOaB0h8ntgBC2YiE7dfyctQ=="],
 
@@ -955,6 +1065,8 @@
 
     "textlint-rule-ja-unnatural-alphabet/@textlint/regexp-string-matcher/escape-string-regexp": ["escape-string-regexp@2.0.0", "", {}, "sha512-UpzcLCXolUWcNu5HtVMHYdXJjArjsF9C0aNnquZYY4uW/Vu0miy5YoWvbV345HauVvcAUnpRuhMMcqTcGOY2+w=="],
 
+    "textlint-rule-max-comma/sentence-splitter/@textlint/ast-node-types": ["@textlint/ast-node-types@13.4.1", "", {}, "sha512-qrZyhCh8Ekk6nwArx3BROybm9BnX6vF7VcZbijetV/OM3yfS4rTYhoMWISmhVEP2H2re0CtWEyMl/XF+WdvVLQ=="],
+
     "textlint-rule-max-comma/textlint-util-to-string/@textlint/ast-node-types": ["@textlint/ast-node-types@13.4.1", "", {}, "sha512-qrZyhCh8Ekk6nwArx3BROybm9BnX6vF7VcZbijetV/OM3yfS4rTYhoMWISmhVEP2H2re0CtWEyMl/XF+WdvVLQ=="],
 
     "textlint-rule-no-exclamation-question-mark/@textlint/regexp-string-matcher/escape-string-regexp": ["escape-string-regexp@2.0.0", "", {}, "sha512-UpzcLCXolUWcNu5HtVMHYdXJjArjsF9C0aNnquZYY4uW/Vu0miy5YoWvbV345HauVvcAUnpRuhMMcqTcGOY2+w=="],
@@ -962,6 +1074,8 @@
     "textlint-rule-prefer-tari-tari/textlint-util-to-string/object-assign": ["object-assign@4.1.1", "", {}, "sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg=="],
 
     "textlint-rule-prefer-tari-tari/textlint-util-to-string/structured-source": ["structured-source@3.0.2", "", { "dependencies": { "boundary": "^1.0.1" } }, "sha512-Ap7JHfKgmH40SUjumqyKTHYHNZ8GvGQskP34ks0ElHCDEig+bYGpmXVksxPSrgcY9rkJqhVMzfeg5GIpZelfpQ=="],
+
+    "textlint-rule-sentence-length/sentence-splitter/@textlint/ast-node-types": ["@textlint/ast-node-types@13.4.1", "", {}, "sha512-qrZyhCh8Ekk6nwArx3BROybm9BnX6vF7VcZbijetV/OM3yfS4rTYhoMWISmhVEP2H2re0CtWEyMl/XF+WdvVLQ=="],
 
     "textlint-rule-sentence-length/textlint-util-to-string/@textlint/ast-node-types": ["@textlint/ast-node-types@13.4.1", "", {}, "sha512-qrZyhCh8Ekk6nwArx3BROybm9BnX6vF7VcZbijetV/OM3yfS4rTYhoMWISmhVEP2H2re0CtWEyMl/XF+WdvVLQ=="],
 
