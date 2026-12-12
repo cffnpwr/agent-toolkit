@@ -6,7 +6,7 @@
   "dependencies": {
     "@cffnpwr/textlint-filter-rule-code-comments": "1.0.0",
     "@cffnpwr/textlint-plugin-comments": "1.0.0",
-    "@cffnpwr/textlint-rule-preset-ja-writing-extras": "1.1.2",
+    "@cffnpwr/textlint-rule-preset-ja-writing-extras": "2.0.0",
     "@textlint-ja/textlint-rule-no-dropping-i": "3.0.1",
     "@textlint-ja/textlint-rule-no-insert-dropping-sa": "2.0.2",
     "@textlint-ja/textlint-rule-no-insert-re": "1.0.3",
