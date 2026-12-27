@@ -14,8 +14,8 @@ export default defineConfig({
   format: "esm",
   platform: "neutral",
   dts: false,
-  // Claude Codeが`.claude-plugin/types/`に生成する型定義を残すため除外
-  clean: [`${OUT_DIR}/**`, `!${OUT_DIR}/.claude-plugin`],
+  // Claude Codeが生成する型定義を残すため`.claude-plugin/types`を除外
+  clean: [`${OUT_DIR}/!(.claude-plugin)`, `${OUT_DIR}/.claude-plugin/!(types)`],
   failOnWarn: true,
   plugins: [pluginManifest(packageJson), shikiData(), moduleSize()],
   outExtensions: () => ({ js: ".js" }),
