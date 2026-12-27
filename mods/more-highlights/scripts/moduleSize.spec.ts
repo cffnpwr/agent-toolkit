@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { findSizeViolations } from "./module-size.ts";
+import { findSizeViolations } from "./moduleSize.ts";
 
 const LIMITS = { moduleBytes: 100, totalBytes: 250 };
 

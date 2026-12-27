@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { toManifestFiles } from "./plugin-manifest.ts";
+import { toManifestFiles } from "./pluginManifest.ts";
 
 describe("toManifestFiles", () => {
   test("[positive] マニフェストに不要な項目を含むパッケージ情報を渡すと必要な項目だけを出力する", () => {

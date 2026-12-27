@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { toDataFiles } from "./shiki-data.ts";
+import { toDataFiles } from "./shikiData.ts";
 
 const CSS = { name: "css", scopeName: "source.css", patterns: [], repository: {} };
 const HTML = {
