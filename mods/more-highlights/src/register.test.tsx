@@ -4,21 +4,36 @@ const PLUGIN_NAME = "more-highlights";
 const MAX_DRAWN_CHARACTERS = 100_000;
 const PREFIX_LENGTH = 2;
 const SUMMARY_MARK_LENGTH = 10;
+const THEME_PATH = /\/themes\/github-dark\.json$/;
+
+const THEME = JSON.stringify({
+  name: "fixture",
+  type: "dark",
+  colors: { "editor.foreground": "#aaaaaa", "editor.background": "#111111" },
+  tokenColors: [
+    {
+      scope: "heading.1",
+      settings: { foreground: "#000001", fontStyle: "bold" },
+    },
+    { scope: "markup.inline.raw", settings: { foreground: "#000002" } },
+  ],
+});
 
 describe("AssistantMessage", () => {
-  test("[positive] 端末で返信の最初のブロックを描画すると先頭の記号と入れ子の書体で描画する", async ($, on) => {
+  test("[positive] 端末で返信の最初のブロックを描画すると先頭の記号とテーマの配色で描画する", async ($, on) => {
     on("ui.render", ($, e) => {
       const { Text } = $.ui.resolve(e);
 
       return <Text>engine</Text>;
     });
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
 
     const ui = await $.ui.mount({
       plugin: PLUGIN_NAME,
       surface: "terminal",
       component: "AssistantMessage",
       requestId: "message",
-      props: { text: "# a **b *c*** ~d~", isFirstOfReply: true },
+      props: { text: "# a **b *c*** ~d~ `e`", isFirstOfReply: true },
     });
 
     expect(await ui.drawn()).toEqual({
@@ -35,7 +50,7 @@ describe("AssistantMessage", () => {
           children: [
             {
               type: "Text",
-              props: { weight: "bold" },
+              props: { color: "#000001", weight: "bold" },
               children: [
                 "#",
                 " ",
@@ -76,6 +91,16 @@ describe("AssistantMessage", () => {
                     { type: "Text", props: { dimColor: true }, children: ["~"] },
                   ],
                 },
+                " ",
+                {
+                  type: "Text",
+                  props: { color: "#000002", backgroundColor: "#111111" },
+                  children: [
+                    { type: "Text", props: { dimColor: true }, children: ["`"] },
+                    "e",
+                    { type: "Text", props: { dimColor: true }, children: ["`"] },
+                  ],
+                },
               ],
             },
           ],
@@ -92,6 +117,7 @@ describe("AssistantMessage", () => {
 
       return <Text>engine</Text>;
     });
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
 
     const ui = await $.ui.mount({
       plugin: PLUGIN_NAME,
@@ -127,6 +153,41 @@ describe("AssistantMessage", () => {
     await ui.unmount();
   });
 
+  test("[positive] 端末で返信のブロックを2回描画するとテーマを1回読み込む", async ($, on) => {
+    const readFiles: string[] = [];
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("fs.read", { path: THEME_PATH }, () => {
+      readFiles.push("theme");
+
+      return { value: THEME };
+    });
+
+    const first = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "first",
+      props: { text: "a", isFirstOfReply: true },
+    });
+    await first.drawn();
+    const second = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "second",
+      props: { text: "b", isFirstOfReply: false },
+    });
+    await second.drawn();
+
+    expect(readFiles).toEqual(["theme"]);
+    await first.unmount();
+    await second.unmount();
+  });
+
   test("[positive] 端末以外の表示環境で描画するとエンジンの描画を表示する", async ($, on) => {
     on("ui.render", ($, e) => {
       const { Text } = $.ui.resolve(e);
@@ -157,6 +218,7 @@ describe("AssistantMessage", () => {
 
       return <Text>engine</Text>;
     });
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
 
     const ui = await $.ui.mount({
       plugin: PLUGIN_NAME,
