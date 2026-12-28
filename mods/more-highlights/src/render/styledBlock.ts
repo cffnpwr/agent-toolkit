@@ -1,5 +1,5 @@
 import type { NodeStyle } from "./nodeStyle.ts";
-import type { StyledNode } from "./styledNode.ts";
+import type { CodeLineMark, StyledNode } from "./styledNode.ts";
 
 const LINE_ENDING = /\r\n|\n|\r/;
 const BLANK_LINE = " ";
@@ -14,7 +14,7 @@ type CodeLine = {
 
 type FoundCodeLine = CodeLine & {
   style: NodeStyle;
-  isFirst: boolean;
+  mark: CodeLineMark;
 };
 
 type BlockLines = {
@@ -23,6 +23,7 @@ type BlockLines = {
 } | {
   type: "code";
   style: NodeStyle;
+  code: string;
   lines: CodeLine[];
 };
 
@@ -32,6 +33,7 @@ export type StyledBlock = {
 } | {
   type: "code";
   style: NodeStyle;
+  code: string;
   prefixWidth: number;
   lines: readonly CodeLine[];
 };
@@ -85,7 +87,7 @@ const findCodeLine = (
         prefix: preceding,
         children: node.children.length === 0 ? [BLANK_LINE] : node.children,
         style: node.style,
-        isFirst: node.codeLine === "first",
+        mark: node.codeLine,
       };
     }
 
@@ -144,13 +146,17 @@ const toBlockLines = (nodes: readonly StyledNode[]): BlockLines[] => {
       continue;
     }
 
-    const { children, style, isFirst } = codeLine;
+    const { children, style, mark } = codeLine;
     const prefix = toTabExpandedNodes(codeLine.prefix, 0);
-    if (!isFirst && lastBlock?.type === "code") {
-      lastBlock.lines.push({ prefix, children });
+    if (mark.isFirst) {
+      const lines = [{ prefix, children }];
+      blocks.push({ type: "code", style, code: mark.code, lines });
       continue;
     }
-    blocks.push({ type: "code", style, lines: [{ prefix, children }] });
+    if (lastBlock?.type !== "code") {
+      throw new Error("A code line has no first line of its code block");
+    }
+    lastBlock.lines.push({ prefix, children });
   }
 
   return blocks;

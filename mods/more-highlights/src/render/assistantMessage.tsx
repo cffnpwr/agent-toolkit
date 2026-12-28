@@ -1,10 +1,10 @@
 import type { RenderElement } from "claude-code";
 
-import type { Elements } from "./block.tsx";
+import type { CopyCode, Elements } from "./block.tsx";
 import type { StyledBlock } from "./styledBlock.ts";
 import type { StyledNode } from "./styledNode.ts";
 
-import { renderBlock } from "./block.tsx";
+import { renderBlocks } from "./block.tsx";
 
 const FIRST_BLOCK_PREFIX = "⏺ ";
 const FOLLOWING_BLOCK_PREFIX = "  ";
@@ -55,6 +55,7 @@ export const renderAssistantMessage = (
   elements: Elements,
   { isFirstOfReply, isSummary }: AssistantMessage,
   blocks: readonly StyledBlock[],
+  copyCode: CopyCode | undefined,
 ): RenderElement => {
   const { Box, Text } = elements;
   const drawnBlocks = isSummary ? toSummarizedBlocks(blocks) : blocks;
@@ -65,7 +66,7 @@ export const renderAssistantMessage = (
         <Text>{toPrefix(isFirstOfReply)}</Text>
       </Box>
       <Box flexDirection="column" flexGrow={1}>
-        {drawnBlocks.map((block) => renderBlock(elements, block, {}))}
+        {renderBlocks(elements, drawnBlocks, {}, copyCode)}
       </Box>
     </Box>
   );

@@ -27,10 +27,17 @@ type CodeLine = {
   lineEnding: readonly MdNode[];
 };
 
+export type CodeLineMark = {
+  isFirst: true;
+  code: string;
+} | {
+  isFirst: false;
+};
+
 export type StyledNode = string | {
   style: NodeStyle;
   children: readonly StyledNode[];
-  codeLine?: "first" | "following";
+  codeLine?: CodeLineMark;
 };
 
 // 閉じるフェンスの字下げはフェンスの中にあるため、フェンスの前に取り出す
@@ -79,16 +86,21 @@ const isContentLine = ({ code }: CodeLine): boolean => {
   return code.every((child) => child.type !== "codeFencedFence");
 };
 
+const toCode = (lines: readonly CodeLine[]): string => {
+  return lines
+    .filter(isContentLine)
+    .map((line) => line.code.map(toRaw).join(""))
+    .join("\n");
+};
+
 const toHighlightedLines = (
   highlightCode: HighlightCode,
   codeBlock: MdNode,
   lines: readonly CodeLine[],
+  code: string,
 ): (StyledNode[] | undefined)[] => {
   const [languageName] = toFenceLanguageNames([codeBlock]);
   const contentLines = lines.filter(isContentLine);
-  const code = contentLines
-    .map((line) => line.code.map(toRaw).join(""))
-    .join("\n");
   const tokenLines = languageName === undefined
     ? undefined
     : highlightCode(languageName, code);
@@ -137,10 +149,12 @@ const toStyledNode = (
   if (CODE_BLOCK_TYPES.includes(node.type)) {
     // 引用の記号と字下げに背景色を付けないため、行ごとに内容だけをまとめる
     const lines = toCodeLines(node.children);
+    const blockCode = toCode(lines);
     const highlightedLines = toHighlightedLines(
       highlight.highlightCode,
       node,
       lines,
+      blockCode,
     );
 
     return lines.flatMap(
@@ -149,7 +163,9 @@ const toStyledNode = (
         {
           style,
           children: highlightedLines[index] ?? toStyledChildren(code),
-          codeLine: index === 0 ? "first" as const : "following" as const,
+          codeLine: index === 0
+            ? { isFirst: true, code: blockCode }
+            : { isFirst: false },
         },
         ...toStyledChildren(lineEnding),
       ],

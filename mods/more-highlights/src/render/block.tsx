@@ -1,4 +1,9 @@
-import type { ElementTable, RenderElement, RenderNode } from "claude-code";
+import type {
+  ElementTable,
+  RenderElement,
+  RenderNode,
+  RenderSurface,
+} from "claude-code";
 
 import type { TextStyle } from "../theme/markdownTheme.ts";
 
@@ -6,8 +11,16 @@ import type { StyledBlock } from "./styledBlock.ts";
 import type { StyledNode } from "./styledNode.ts";
 
 const CODE_PADDING_RIGHT = 1;
+const COPY_BUTTON_LABEL = "copy";
+const COPY_BUTTON_MARGIN_LEFT = 2;
+const COPY_BUTTON_ROW = { justifyContent: "space-between" } as const;
 
-export type Elements = Pick<ElementTable<"terminal">, "Box" | "Text">;
+export type Elements = Pick<
+  ElementTable<"terminal">,
+  "Box" | "Button" | "Text"
+>;
+
+export type CopyCode = (code: string, surface: RenderSurface) => Promise<void>;
 
 type CodeBlock = Extract<StyledBlock, { type: "code"; }>;
 
@@ -30,11 +43,31 @@ const renderNodes = (
   nodes: readonly StyledNode[],
 ): RenderNode[] => nodes.map((node) => renderNode(Text, node));
 
+const renderCopyButton = (
+  { Box, Button }: Elements,
+  { code }: CodeBlock,
+  key: string,
+  copyCode: CopyCode,
+): RenderElement => {
+  return (
+    <Box flexShrink={0} marginLeft={COPY_BUTTON_MARGIN_LEFT}>
+      <Button
+        key={key}
+        label={COPY_BUTTON_LABEL}
+        plain
+        dimColor
+        onPress={({ surface }) => copyCode(code, surface)}
+      />
+    </Box>
+  );
+};
+
 const renderCodeLine = (
   { Box, Text }: Elements,
   { style, prefixWidth }: CodeBlock,
   { prefix, children }: CodeLine,
   textStyle: TextStyle,
+  copyButtons: readonly RenderElement[],
 ): RenderElement => {
   // 背景色のBoxの中に置くと背景色が付くため、接頭辞は背景色のBoxの左に絶対位置で描画
   const prefixElements = prefix.length === 0
@@ -52,8 +85,11 @@ const renderCodeLine = (
       <Box
         backgroundColor={style.backgroundColor}
         paddingRight={CODE_PADDING_RIGHT}
+        // ボタンを背景色の右端に置くため、コードの行とボタンを両端に配置
+        {...(copyButtons.length > 0 && COPY_BUTTON_ROW)}
       >
         <Text {...style}>{renderNodes(Text, children)}</Text>
+        {copyButtons}
       </Box>
     </Box>
   );
@@ -63,6 +99,7 @@ const renderCodeBlock = (
   elements: Elements,
   block: CodeBlock,
   textStyle: TextStyle,
+  copyButtons: readonly RenderElement[],
 ): RenderElement => {
   const { Box } = elements;
 
@@ -70,24 +107,43 @@ const renderCodeBlock = (
     <Box flexDirection="row">
       <Box flexShrink={0} width={block.prefixWidth} />
       <Box flexDirection="column">
-        {block.lines.map((line) => {
-          return renderCodeLine(elements, block, line, textStyle);
+        {block.lines.map((line, index) => {
+          return renderCodeLine(
+            elements,
+            block,
+            line,
+            textStyle,
+            index === 0 ? copyButtons : [],
+          );
         })}
       </Box>
     </Box>
   );
 };
 
-export const renderBlock = (
+export const countCopyButtonCharacters = (
+  blocks: readonly StyledBlock[],
+): number => {
+  const codeBlocks = blocks.filter(({ type }) => type === "code");
+
+  return codeBlocks.length * COPY_BUTTON_LABEL.length;
+};
+
+export const renderBlocks = (
   elements: Elements,
-  block: StyledBlock,
+  blocks: readonly StyledBlock[],
   textStyle: TextStyle,
-): RenderElement => {
-  if (block.type === "code") {
-    return renderCodeBlock(elements, block, textStyle);
+  copyCode: CopyCode | undefined,
+): RenderElement[] => blocks.map((block, index) => {
+  const { Text } = elements;
+  if (block.type === "text") {
+    return <Text {...textStyle}>{renderNodes(Text, block.nodes)}</Text>;
   }
 
-  const { Text } = elements;
+  // 表示環境が押されたボタンを特定できるように、ブロックの位置を含む`key`をボタンに設定
+  const copyButtons = copyCode === undefined
+    ? []
+    : [renderCopyButton(elements, block, `copy:${index}`, copyCode)];
 
-  return <Text {...textStyle}>{renderNodes(Text, block.nodes)}</Text>;
-};
+  return renderCodeBlock(elements, block, textStyle, copyButtons);
+});

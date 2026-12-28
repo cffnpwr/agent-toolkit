@@ -648,25 +648,25 @@ describe("toStyledNodes", () => {
               children: ["js"],
             },
           ],
-          codeLine: "first",
+          codeLine: { isFirst: true, code: "a\n\nb" },
         },
         "\n",
         {
           style: { color: "fencedCode", backgroundColor: "background" },
           children: ["a"],
-          codeLine: "following",
+          codeLine: { isFirst: false },
         },
         "\n",
         {
           style: { color: "fencedCode", backgroundColor: "background" },
           children: [],
-          codeLine: "following",
+          codeLine: { isFirst: false },
         },
         "\n",
         {
           style: { color: "fencedCode", backgroundColor: "background" },
           children: ["b"],
-          codeLine: "following",
+          codeLine: { isFirst: false },
         },
         "\n",
         {
@@ -677,7 +677,7 @@ describe("toStyledNodes", () => {
               children: ["```"],
             },
           ],
-          codeLine: "following",
+          codeLine: { isFirst: false },
         },
       ],
     },
@@ -701,7 +701,7 @@ describe("toStyledNodes", () => {
                   children: ["```"],
                 },
               ],
-              codeLine: "first",
+              codeLine: { isFirst: true, code: "a\n" },
             },
             "\n",
             {
@@ -712,7 +712,7 @@ describe("toStyledNodes", () => {
             {
               style: { color: "fencedCode", backgroundColor: "background" },
               children: ["a"],
-              codeLine: "following",
+              codeLine: { isFirst: false },
             },
             "\n",
             {
@@ -722,7 +722,7 @@ describe("toStyledNodes", () => {
             {
               style: { color: "fencedCode", backgroundColor: "background" },
               children: [],
-              codeLine: "following",
+              codeLine: { isFirst: false },
             },
             "\n",
             {
@@ -738,7 +738,7 @@ describe("toStyledNodes", () => {
                   children: ["```"],
                 },
               ],
-              codeLine: "following",
+              codeLine: { isFirst: false },
             },
           ],
         },
@@ -764,14 +764,14 @@ describe("toStyledNodes", () => {
                   children: ["```"],
                 },
               ],
-              codeLine: "first",
+              codeLine: { isFirst: true, code: "a" },
             },
             "\n",
             "  ",
             {
               style: { color: "fencedCode", backgroundColor: "background" },
               children: ["a"],
-              codeLine: "following",
+              codeLine: { isFirst: false },
             },
             "\n",
             "  ",
@@ -783,7 +783,7 @@ describe("toStyledNodes", () => {
                   children: ["```"],
                 },
               ],
-              codeLine: "following",
+              codeLine: { isFirst: false },
             },
           ],
         },
@@ -797,21 +797,21 @@ describe("toStyledNodes", () => {
         {
           style: { color: "indentedCode", backgroundColor: "background" },
           children: ["a"],
-          codeLine: "first",
+          codeLine: { isFirst: true, code: "a\n\n  b" },
         },
         "\n",
         "  ",
         {
           style: { color: "indentedCode", backgroundColor: "background" },
           children: [],
-          codeLine: "following",
+          codeLine: { isFirst: false },
         },
         "\n",
         "    ",
         {
           style: { color: "indentedCode", backgroundColor: "background" },
           children: ["  b"],
-          codeLine: "following",
+          codeLine: { isFirst: false },
         },
       ],
     },
@@ -828,14 +828,14 @@ describe("toStyledNodes", () => {
               children: ["```"],
             },
           ],
-          codeLine: "first",
+          codeLine: { isFirst: true, code: "a" },
         },
         "\n",
         "  ",
         {
           style: { color: "fencedCode", backgroundColor: "background" },
           children: ["a"],
-          codeLine: "following",
+          codeLine: { isFirst: false },
         },
         "\n",
         "  ",
@@ -847,7 +847,7 @@ describe("toStyledNodes", () => {
               children: ["```"],
             },
           ],
-          codeLine: "following",
+          codeLine: { isFirst: false },
         },
       ],
     },
@@ -863,13 +863,13 @@ describe("toStyledNodes", () => {
               children: ["```"],
             },
           ],
-          codeLine: "first",
+          codeLine: { isFirst: true, code: "a" },
         },
         "\n",
         {
           style: { color: "fencedCode", backgroundColor: "background" },
           children: ["a"],
-          codeLine: "following",
+          codeLine: { isFirst: false },
         },
         "\n",
       ],
@@ -925,7 +925,7 @@ describe("toStyledNodes", () => {
       {
         style: { color: "foreground", backgroundColor: "background" },
         children: [{ style: { dimColor: true }, children: ["~~~"] }],
-        codeLine: "first",
+        codeLine: { isFirst: true, code: "" },
       },
     ]);
   });
@@ -953,7 +953,7 @@ describe("toStyledNodes", () => {
           { style: { dimColor: true }, children: ["```"] },
           { style: { color: "fenceInfo" }, children: ["js"] },
         ],
-        codeLine: "first",
+        codeLine: { isFirst: true, code: "a b\n\nc" },
       },
       "\n",
       {
@@ -962,19 +962,19 @@ describe("toStyledNodes", () => {
           { style: { color: "first" }, children: ["a"] },
           { style: { color: "second", italic: true }, children: [" b"] },
         ],
-        codeLine: "following",
+        codeLine: { isFirst: false },
       },
       "\n",
       {
         style: { color: "fencedCode", backgroundColor: "background" },
         children: [],
-        codeLine: "following",
+        codeLine: { isFirst: false },
       },
       "\n",
       {
         style: { color: "fencedCode", backgroundColor: "background" },
         children: [{ style: { color: "third" }, children: ["c"] }],
-        codeLine: "following",
+        codeLine: { isFirst: false },
       },
       "\n",
       {
@@ -982,7 +982,7 @@ describe("toStyledNodes", () => {
         children: [
           { style: { dimColor: true }, children: ["```"] },
         ],
-        codeLine: "following",
+        codeLine: { isFirst: false },
       },
     ]);
     expect(highlightCode.mock.calls).toEqual([["js", "a b\n\nc"]]);
@@ -1018,13 +1018,13 @@ describe("toStyledNodes", () => {
           " ",
           "meta",
         ],
-        codeLine: "first",
+        codeLine: { isFirst: true, code: "" },
       },
       "\n",
       {
         style: { color: "fencedCode", backgroundColor: "background" },
         children: [{ style: { dimColor: true }, children: ["```"] }],
-        codeLine: "following",
+        codeLine: { isFirst: false },
       },
     ]);
     expect(toLanguageColor.mock.calls).toEqual([["Js"]]);
@@ -1056,7 +1056,7 @@ describe("toStyledNodes", () => {
             { style: { dimColor: true }, children: ["```"] },
             { style: { color: "fenceInfo" }, children: ["js"] },
           ],
-          codeLine: "first",
+          codeLine: { isFirst: true, code: "a\nb" },
         },
         "\n",
         {
@@ -1067,7 +1067,7 @@ describe("toStyledNodes", () => {
         {
           style: { color: "fencedCode", backgroundColor: "background" },
           children: [{ style: { color: "first" }, children: ["a"] }],
-          codeLine: "following",
+          codeLine: { isFirst: false },
         },
         "\n",
         {
@@ -1078,7 +1078,7 @@ describe("toStyledNodes", () => {
         {
           style: { color: "fencedCode", backgroundColor: "background" },
           children: [{ style: { color: "second" }, children: ["b"] }],
-          codeLine: "following",
+          codeLine: { isFirst: false },
         },
       ],
     }]);
@@ -1100,19 +1100,19 @@ describe("toStyledNodes", () => {
       {
         style: { color: "fencedCode", backgroundColor: "background" },
         children: [{ style: { dimColor: true }, children: ["```"] }],
-        codeLine: "first",
+        codeLine: { isFirst: true, code: "a" },
       },
       "\n",
       {
         style: { color: "fencedCode", backgroundColor: "background" },
         children: ["a"],
-        codeLine: "following",
+        codeLine: { isFirst: false },
       },
       "\n",
       {
         style: { color: "fencedCode", backgroundColor: "background" },
         children: [{ style: { dimColor: true }, children: ["```"] }],
-        codeLine: "following",
+        codeLine: { isFirst: false },
       },
       "\n",
       "\n",
@@ -1120,7 +1120,7 @@ describe("toStyledNodes", () => {
       {
         style: { color: "indentedCode", backgroundColor: "background" },
         children: ["b"],
-        codeLine: "first",
+        codeLine: { isFirst: true, code: "b" },
       },
     ]);
     expect(highlightCode.mock.calls).toEqual([]);

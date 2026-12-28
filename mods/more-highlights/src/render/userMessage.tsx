@@ -2,10 +2,10 @@ import type { RenderElement } from "claude-code";
 
 import type { TextStyle } from "../theme/markdownTheme.ts";
 
-import type { Elements } from "./block.tsx";
+import type { CopyCode, Elements } from "./block.tsx";
 import type { StyledBlock } from "./styledBlock.ts";
 
-import { renderBlock } from "./block.tsx";
+import { renderBlocks } from "./block.tsx";
 
 const PREFIX = "❯ ";
 const BACKGROUND_COLOR = "userMessageBackground";
@@ -20,6 +20,7 @@ export const countUserMessageCharacters = (text: string): number => {
 export const renderUserMessage = (
   elements: Elements,
   blocks: readonly StyledBlock[],
+  copyCode: CopyCode | undefined,
 ): RenderElement => {
   const { Box, Text } = elements;
 
@@ -34,7 +35,7 @@ export const renderUserMessage = (
         <Text dimColor>{PREFIX}</Text>
       </Box>
       <Box flexDirection="column" flexGrow={1}>
-        {blocks.map((block) => renderBlock(elements, block, TEXT_STYLE))}
+        {renderBlocks(elements, blocks, TEXT_STYLE, copyCode)}
       </Box>
     </Box>
   );

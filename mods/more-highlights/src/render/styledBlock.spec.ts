@@ -62,9 +62,9 @@ describe("toStyledBlocks", () => {
       title: "本文の行の間にコードブロックがあるとき本文のブロックを分けてコードの行を1つのブロックにする",
       nodes: [
         "a\n",
-        { style: { color: "b" }, children: ["c"], codeLine: "first" },
+        { style: { color: "b" }, children: ["c"], codeLine: { isFirst: true, code: "code1" } },
         "\n",
-        { style: { color: "b" }, children: [], codeLine: "following" },
+        { style: { color: "b" }, children: [], codeLine: { isFirst: false } },
         "\nd\ne",
       ],
       blocks: [
@@ -72,6 +72,7 @@ describe("toStyledBlocks", () => {
         {
           type: "code",
           style: { color: "b" },
+          code: "code1",
           prefixWidth: 0,
           lines: [
             { prefix: [], children: ["c"] },
@@ -85,9 +86,9 @@ describe("toStyledBlocks", () => {
       title: "コードブロックの前後に空行があるとき空行を本文のブロックに含める",
       nodes: [
         "a\n\n",
-        { style: { color: "b" }, children: ["c"], codeLine: "first" },
+        { style: { color: "b" }, children: ["c"], codeLine: { isFirst: true, code: "code2" } },
         "\n\n",
-        { style: { color: "b" }, children: ["d"], codeLine: "first" },
+        { style: { color: "b" }, children: ["d"], codeLine: { isFirst: true, code: "code3" } },
         "\n\ne",
       ],
       blocks: [
@@ -95,6 +96,7 @@ describe("toStyledBlocks", () => {
         {
           type: "code",
           style: { color: "b" },
+          code: "code2",
           prefixWidth: 0,
           lines: [{ prefix: [], children: ["c"] }],
         },
@@ -102,6 +104,7 @@ describe("toStyledBlocks", () => {
         {
           type: "code",
           style: { color: "b" },
+          code: "code3",
           prefixWidth: 0,
           lines: [{ prefix: [], children: ["d"] }],
         },
@@ -111,16 +114,17 @@ describe("toStyledBlocks", () => {
     {
       title: "2つのコードブロックが連続するとき最初の行ごとにブロックを分ける",
       nodes: [
-        { style: { color: "a" }, children: ["b"], codeLine: "first" },
+        { style: { color: "a" }, children: ["b"], codeLine: { isFirst: true, code: "code4" } },
         "\n",
-        { style: { color: "a" }, children: ["c"], codeLine: "following" },
+        { style: { color: "a" }, children: ["c"], codeLine: { isFirst: false } },
         "\n",
-        { style: { color: "d" }, children: ["e"], codeLine: "first" },
+        { style: { color: "d" }, children: ["e"], codeLine: { isFirst: true, code: "code5" } },
       ],
       blocks: [
         {
           type: "code",
           style: { color: "a" },
+          code: "code4",
           prefixWidth: 0,
           lines: [
             { prefix: [], children: ["b"] },
@@ -130,6 +134,7 @@ describe("toStyledBlocks", () => {
         {
           type: "code",
           style: { color: "d" },
+          code: "code5",
           prefixWidth: 0,
           lines: [{ prefix: [], children: ["e"] }],
         },
@@ -143,16 +148,16 @@ describe("toStyledBlocks", () => {
           children: [
             { style: { dimColor: true }, children: [">"] },
             " ",
-            { style: { color: "b" }, children: ["c"], codeLine: "first" },
+            { style: { color: "b" }, children: ["c"], codeLine: { isFirst: true, code: "code6" } },
             "\n",
             { style: { dimColor: true }, children: [">"] },
             {
               style: { color: "d" },
               children: [
                 "  ",
-                { style: { color: "b" }, children: ["e"], codeLine: "following" },
+                { style: { color: "b" }, children: ["e"], codeLine: { isFirst: false } },
                 "\n",
-                { style: { color: "b" }, children: ["f"], codeLine: "following" },
+                { style: { color: "b" }, children: ["f"], codeLine: { isFirst: false } },
               ],
             },
             "\n",
@@ -160,7 +165,7 @@ describe("toStyledBlocks", () => {
             {
               style: { color: "d" },
               children: [
-                { style: { color: "b" }, children: ["g"], codeLine: "following" },
+                { style: { color: "b" }, children: ["g"], codeLine: { isFirst: false } },
               ],
             },
           ],
@@ -170,6 +175,7 @@ describe("toStyledBlocks", () => {
         {
           type: "code",
           style: { color: "b" },
+          code: "code6",
           prefixWidth: 3,
           lines: [
             {
@@ -209,17 +215,18 @@ describe("toStyledBlocks", () => {
       title: "コードブロックの接頭辞が空白だけのとき最も長い接頭辞の幅を返す",
       nodes: [
         "    ",
-        { style: { color: "a" }, children: ["b"], codeLine: "first" },
+        { style: { color: "a" }, children: ["b"], codeLine: { isFirst: true, code: "code7" } },
         "\n",
         "  ",
-        { style: { color: "a" }, children: [], codeLine: "following" },
+        { style: { color: "a" }, children: [], codeLine: { isFirst: false } },
         "\n",
-        { style: { color: "a" }, children: ["c"], codeLine: "following" },
+        { style: { color: "a" }, children: ["c"], codeLine: { isFirst: false } },
       ],
       blocks: [
         {
           type: "code",
           style: { color: "a" },
+          code: "code7",
           prefixWidth: 4,
           lines: [
             { prefix: ["    "], children: ["b"] },
@@ -234,15 +241,16 @@ describe("toStyledBlocks", () => {
       nodes: [
         { style: { dimColor: true }, children: [">"] },
         { style: { color: "f" }, children: ["\t"] },
-        { style: { color: "a" }, children: ["b"], codeLine: "first" },
+        { style: { color: "a" }, children: ["b"], codeLine: { isFirst: true, code: "code8" } },
         "\n",
         { style: { color: "c" }, children: [" > \t", "\t"] },
-        { style: { color: "a" }, children: ["d\te"], codeLine: "following" },
+        { style: { color: "a" }, children: ["d\te"], codeLine: { isFirst: false } },
       ],
       blocks: [
         {
           type: "code",
           style: { color: "a" },
+          code: "code8",
           prefixWidth: 8,
           lines: [
             {

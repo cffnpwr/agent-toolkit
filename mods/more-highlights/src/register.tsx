@@ -1,5 +1,6 @@
 import type { PromptOrigin, Register } from "claude-code";
 
+import { toCopyCode } from "./copyCode.ts";
 import { createCodeHighlighter } from "./highlight/codeHighlighter.ts";
 import {
   countDrawnCharacters,
@@ -96,32 +97,37 @@ export const register: Register = (on, options) => {
   on("ui.render", { component: "AssistantMessage" }, async ($, e, next) => {
     const { text, isFirstOfReply, isSummary = false } = e.props;
     const message = { text, isFirstOfReply, isSummary };
-    if (
-      e.surface !== "terminal"
-      || countDrawnCharacters(message) > MAX_DRAWN_CHARACTERS
-    ) {
+    const drawnCharacters = countDrawnCharacters(message);
+    if (e.surface !== "terminal" || drawnCharacters > MAX_DRAWN_CHARACTERS) {
       return next(e);
     }
+
+    const blocks = await toThemedBlocks($, renderer, text);
 
     return renderAssistantMessage(
       $.ui.resolve(e),
       message,
-      await toThemedBlocks($, renderer, text),
+      blocks,
+      toCopyCode($, e.viewport, MAX_DRAWN_CHARACTERS - drawnCharacters, blocks),
     );
   });
   on("ui.render", { component: "UserMessage" }, async ($, e, next) => {
     const { text, origin } = e.props;
+    const drawnCharacters = countUserMessageCharacters(text);
     if (
       e.surface !== "terminal"
       || !PERSON_ORIGIN_KINDS.has(origin.kind)
-      || countUserMessageCharacters(text) > MAX_DRAWN_CHARACTERS
+      || drawnCharacters > MAX_DRAWN_CHARACTERS
     ) {
       return next(e);
     }
 
+    const blocks = await toThemedBlocks($, renderer, text);
+
     return renderUserMessage(
       $.ui.resolve(e),
-      await toThemedBlocks($, renderer, text),
+      blocks,
+      toCopyCode($, e.viewport, MAX_DRAWN_CHARACTERS - drawnCharacters, blocks),
     );
   });
 };

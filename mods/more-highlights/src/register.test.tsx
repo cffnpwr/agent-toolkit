@@ -13,6 +13,11 @@ const PLUGIN_NAME = "more-highlights";
 const MAX_DRAWN_CHARACTERS = 100_000;
 const PREFIX_LENGTH = 2;
 const SUMMARY_MARK_LENGTH = 10;
+const COPY_BUTTON_LABEL_LENGTH = 4;
+// コードブロックの数と本文のブロックの数を区別するため、2つのコードブロックの間に本文のブロックを1つ配置
+const BLOCKS_BEFORE_LAST_CODE = "    c\n\nb\n\n    ";
+const CODE_BLOCK_COUNT = 2;
+const FULLSCREEN_VIEWPORT = { columns: 80, rows: 24, isFullscreen: true };
 const THEME_PATH = /\/themes\/github-dark\.json$/;
 const INDEX_PATH = /\/index\.json$/;
 const GRAMMAR_PATH = /\/langs\/fixture\.json$/;
@@ -1002,6 +1007,267 @@ describe("AssistantMessage", () => {
     });
     await ui.unmount();
   });
+
+  test("[positive] fullscreenの端末でコードブロックを描画すると最初の行の右端にコピーボタンを描画する", async ($, on) => {
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: { text: "```\na\n```", isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Box",
+            props: { flexDirection: "row" },
+            children: [
+              { type: "Box", props: { flexShrink: 0, width: 0 } },
+              {
+                type: "Box",
+                props: { flexDirection: "column" },
+                children: [
+                  {
+                    type: "Box",
+                    props: { flexDirection: "column" },
+                    children: [{
+                      type: "Box",
+                      props: {
+                        backgroundColor: "#111111",
+                        paddingRight: 1,
+                        justifyContent: "space-between",
+                      },
+                      children: [
+                        {
+                          type: "Text",
+                          props: {
+                            color: "#000003",
+                            backgroundColor: "#111111",
+                          },
+                          children: [{
+                            type: "Text",
+                            props: { dimColor: true },
+                            children: ["```"],
+                          }],
+                        },
+                        {
+                          type: "Box",
+                          props: { flexShrink: 0, marginLeft: 2 },
+                          children: [{
+                            type: "Button",
+                            props: {
+                              key: "copy:0",
+                              label: "copy",
+                              plain: true,
+                              dimColor: true,
+                            },
+                            press: {
+                              plugin: PLUGIN_NAME,
+                              handle: expect.any(Number),
+                            },
+                          }],
+                        },
+                      ],
+                    }],
+                  },
+                  {
+                    type: "Box",
+                    props: { flexDirection: "column" },
+                    children: [{
+                      type: "Box",
+                      props: { backgroundColor: "#111111", paddingRight: 1 },
+                      children: [{
+                        type: "Text",
+                        props: {
+                          color: "#000003",
+                          backgroundColor: "#111111",
+                        },
+                        children: ["a"],
+                      }],
+                    }],
+                  },
+                  {
+                    type: "Box",
+                    props: { flexDirection: "column" },
+                    children: [{
+                      type: "Box",
+                      props: { backgroundColor: "#111111", paddingRight: 1 },
+                      children: [{
+                        type: "Text",
+                        props: {
+                          color: "#000003",
+                          backgroundColor: "#111111",
+                        },
+                        children: [{
+                          type: "Text",
+                          props: { dimColor: true },
+                          children: ["```"],
+                        }],
+                      }],
+                    }],
+                  },
+                ],
+              },
+            ],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] fullscreenではない端末でコードブロックを描画するとコピーボタンを描画しない", async ($, on) => {
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      viewport: { columns: 80, rows: 24, isFullscreen: false },
+      props: { text: "```\na\n```", isFirstOfReply: true },
+    });
+
+    // コピーボタンのない描画の全体は他のテストで検証するため、ボタンの有無だけを検証
+    expect(await ui.find({ type: "Button" })).toBeUndefined();
+    await ui.unmount();
+  });
+
+  test("[positive] 2つのコードブロックのコピーボタンを順に押すとフェンスと字下げを除いたそれぞれのコードをコピーして成功のトーストを表示する", async ($, on) => {
+    const events: unknown[] = [];
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("ui.copy", (_$, e) => {
+      events.push({ copy: e });
+
+      return { value: { isCopied: true } };
+    });
+    on("ui.toast", (_$, e) => {
+      events.push({ toast: e });
+
+      return { value: undefined };
+    });
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: { text: "```\na\n\nb\n```\n\n    c", isFirstOfReply: true },
+    });
+
+    await ui.press({ key: "copy:0" });
+    await ui.press({ key: "copy:2" });
+
+    expect(events).toEqual([
+      { copy: { text: "a\n\nb", surface: "terminal" } },
+      { toast: { text: "Copied the code block" } },
+      { copy: { text: "c", surface: "terminal" } },
+      { toast: { text: "Copied the code block" } },
+    ]);
+    await ui.unmount();
+  });
+
+  test("[positive] クリップボードへ書き込めなかったときコピーボタンを押すと書き込めなかったことをトーストで表示する", async ($, on) => {
+    const toasts: unknown[] = [];
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("ui.copy", () => {
+      return { value: { isCopied: false, reason: "no-clipboard" } };
+    });
+    on("ui.toast", (_$, e) => {
+      toasts.push(e);
+
+      return { value: undefined };
+    });
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: { text: "```\na\n```", isFirstOfReply: true },
+    });
+
+    await ui.press({ key: "copy:0" });
+
+    expect(toasts).toEqual([{
+      text: "The code block was not copied: nothing was written to a clipboard",
+    }]);
+    await ui.unmount();
+  });
+
+  test("[positive] コピーボタンを含む文字数の合計が上限と同じときコピーボタンを描画する", async ($, on) => {
+    const code = "a".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - BLOCKS_BEFORE_LAST_CODE.length
+      - (CODE_BLOCK_COUNT * COPY_BUTTON_LABEL_LENGTH),
+    );
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: { text: `${BLOCKS_BEFORE_LAST_CODE}${code}`, isFirstOfReply: true },
+    });
+
+    // コピーボタンのある描画の全体は他のテストで検証するため、ボタンの有無だけを検証
+    expect(await ui.find({ type: "Button" })).toBeDefined();
+    await ui.unmount();
+  });
+
+  test("[positive] コピーボタンを含む文字数の合計が上限を1文字超えるときコピーボタンのないコードブロックを描画する", async ($, on) => {
+    const code = "a".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - BLOCKS_BEFORE_LAST_CODE.length
+      - (CODE_BLOCK_COUNT * COPY_BUTTON_LABEL_LENGTH)
+      + 1,
+    );
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: { text: `${BLOCKS_BEFORE_LAST_CODE}${code}`, isFirstOfReply: true },
+    });
+
+    // コードブロックの描画の全体は他のテストで検証するため、描画したpluginとボタンの有無だけを検証
+    expect(await ui.drawn()).toMatchObject({ part: { plugin: PLUGIN_NAME } });
+    expect(await ui.find({ type: "Button" })).toBeUndefined();
+    await ui.unmount();
+  });
 });
 
 describe("UserMessage", () => {
@@ -1389,6 +1655,105 @@ describe("UserMessage", () => {
       children: ["engine"],
       part: { plugin: "test" },
     });
+    await ui.unmount();
+  });
+
+  test("[positive] fullscreenの端末で入力したプロンプトのコードブロックのコピーボタンを押すとコードをコピーして成功のトーストを表示する", async ($, on) => {
+    const events: unknown[] = [];
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("ui.copy", (_$, e) => {
+      events.push({ copy: e });
+
+      return { value: { isCopied: true } };
+    });
+    on("ui.toast", (_$, e) => {
+      events.push({ toast: e });
+
+      return { value: undefined };
+    });
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: {
+        text: "a\n```\nb\n```",
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    await ui.press({ key: "copy:1" });
+
+    expect(events).toEqual([
+      { copy: { text: "b", surface: "terminal" } },
+      { toast: { text: "Copied the code block" } },
+    ]);
+    await ui.unmount();
+  });
+
+  test("[positive] コピーボタンを含む文字数の合計が上限と同じときコピーボタンを描画する", async ($, on) => {
+    const code = "a".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - BLOCKS_BEFORE_LAST_CODE.length
+      - (CODE_BLOCK_COUNT * COPY_BUTTON_LABEL_LENGTH),
+    );
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: {
+        text: `${BLOCKS_BEFORE_LAST_CODE}${code}`,
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    // コピーボタンのある描画の全体は`AssistantMessage`のテストで検証するため、ボタンの有無だけを検証
+    expect(await ui.find({ type: "Button" })).toBeDefined();
+    await ui.unmount();
+  });
+
+  test("[positive] コピーボタンを含む文字数の合計が上限を1文字超えるときコピーボタンのないコードブロックを描画する", async ($, on) => {
+    const code = "a".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - BLOCKS_BEFORE_LAST_CODE.length
+      - (CODE_BLOCK_COUNT * COPY_BUTTON_LABEL_LENGTH)
+      + 1,
+    );
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: {
+        text: `${BLOCKS_BEFORE_LAST_CODE}${code}`,
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    // コードブロックの描画の全体は他のテストで検証するため、描画したpluginとボタンの有無だけを検証
+    expect(await ui.drawn()).toMatchObject({ part: { plugin: PLUGIN_NAME } });
+    expect(await ui.find({ type: "Button" })).toBeUndefined();
     await ui.unmount();
   });
 });

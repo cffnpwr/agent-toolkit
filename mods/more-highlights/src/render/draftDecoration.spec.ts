@@ -108,7 +108,7 @@ describe("toDraftDecorations", () => {
           { style: { dimColor: true }, children: ["cd"] },
           { style: { italic: true }, children: ["e"] },
         ],
-        codeLine: "first",
+        codeLine: { isFirst: true, code: "bcde" },
       },
       { style: { color: "#000002" }, children: ["f"] },
     ];
