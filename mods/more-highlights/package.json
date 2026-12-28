@@ -38,6 +38,7 @@
     "micromark-util-types": "2.0.3",
     "shiki": "4.8.2",
     "tsdown": "0.23.11",
-    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "valibot": "1.6.0"
   }
 }

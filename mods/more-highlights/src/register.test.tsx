@@ -1,3 +1,5 @@
+import type { ConfigRow } from "claude-code";
+
 import { describe, expect, test } from "claude-code/testing";
 
 const PLUGIN_NAME = "more-highlights";
@@ -20,6 +22,43 @@ const THEME = JSON.stringify({
   ],
 });
 
+const LIGHT_THEME = JSON.stringify({
+  name: "light fixture",
+  type: "light",
+  colors: { "editor.foreground": "#bbbbbb", "editor.background": "#eeeeee" },
+  tokenColors: [
+    { scope: "markup.inline.raw", settings: { foreground: "#000004" } },
+  ],
+});
+
+const toConfigRows = (theme: string): ConfigRow[] => [
+  {
+    key: "verbose",
+    label: "Verbose output",
+    kind: "boolean",
+    value: true,
+    provider: { plugin: "engine", tier: "core" },
+    isLocked: false,
+  },
+  {
+    key: "theme",
+    label: "Theme",
+    kind: "choice",
+    value: theme,
+    options: [
+      "auto",
+      "dark",
+      "light",
+      "light-daltonized",
+      "dark-daltonized",
+      "light-ansi",
+      "dark-ansi",
+    ],
+    provider: { plugin: "engine", tier: "core" },
+    isLocked: false,
+  },
+];
+
 describe("AssistantMessage", () => {
   test("[positive] 端末で返信の最初のブロックを描画すると先頭の記号とテーマの配色で描画する", async ($, on) => {
     on("ui.render", ($, e) => {
@@ -27,6 +66,7 @@ describe("AssistantMessage", () => {
 
       return <Text>engine</Text>;
     });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
     on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
 
     const ui = await $.ui.mount({
@@ -122,6 +162,7 @@ describe("AssistantMessage", () => {
 
       return <Text>engine</Text>;
     });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
     on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
 
     const ui = await $.ui.mount({
@@ -170,6 +211,7 @@ describe("AssistantMessage", () => {
 
       return <Text>engine</Text>;
     });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
     on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
 
     const ui = await $.ui.mount({
@@ -358,6 +400,7 @@ describe("AssistantMessage", () => {
 
       return <Text>engine</Text>;
     });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
     on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
 
     const ui = await $.ui.mount({
@@ -448,6 +491,7 @@ describe("AssistantMessage", () => {
 
       return <Text>engine</Text>;
     });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
     on("fs.read", { path: THEME_PATH }, () => {
       readFiles.push("theme");
 
@@ -506,6 +550,7 @@ describe("AssistantMessage", () => {
 
       return <Text>engine</Text>;
     });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
     on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
 
     const ui = await $.ui.mount({
@@ -584,5 +629,224 @@ describe("AssistantMessage", () => {
       part: { plugin: "test" },
     });
     await ui.unmount();
+  });
+
+  test("[positive] テーマ設定が明るい配色のとき明るいテーマの設定値のテーマで描画する", {
+    options: { lightTheme: "solarized-light" },
+  }, async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("light-daltonized") }));
+    on("fs.read", { path: /\/themes\/solarized-light\.json$/ }, () => {
+      return { value: LIGHT_THEME };
+    });
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: "`a`", isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row" },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [{
+              type: "Text",
+              props: { color: "#000004", backgroundColor: "#eeeeee" },
+              children: [
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+                "a",
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+              ],
+            }],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+  });
+
+  test("[positive] テーマ設定が暗い配色のとき暗いテーマの設定値のテーマで描画する", {
+    options: { darkTheme: "nord" },
+  }, async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark-ansi") }));
+    on("fs.read", { path: /\/themes\/nord\.json$/ }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: "`a`", isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row" },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [{
+              type: "Text",
+              props: { color: "#000002", backgroundColor: "#111111" },
+              children: [
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+                "a",
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+              ],
+            }],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+  });
+
+  test("[positive] テーマ設定を明るい配色へ変更すると表示済みの返信を明るいテーマで再描画する", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("config.set", (_$, e) => ({ value: e.value }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("fs.read", { path: /\/themes\/github-light\.json$/ }, () => {
+      return { value: LIGHT_THEME };
+    });
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: "`a`", isFirstOfReply: true },
+    });
+    await ui.drawn();
+
+    const result = await $.config.set({
+      key: "theme",
+      value: "light",
+      previous: "dark",
+      provider: { plugin: "engine", tier: "core" },
+      origin: { kind: "composer" },
+    });
+
+    expect(result).toEqual({ value: "light" });
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row" },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [{
+              type: "Text",
+              props: { color: "#000004", backgroundColor: "#eeeeee" },
+              children: [
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+                "a",
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+              ],
+            }],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+  });
+
+  test("[positive] テーマ設定の変更が拒否されると変更前の配色のまま描画する", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("light") }));
+    on("config.set", () => ({ deny: "locked" }));
+    on("fs.read", { path: /\/themes\/github-light\.json$/ }, () => {
+      return { value: LIGHT_THEME };
+    });
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: "`a`", isFirstOfReply: true },
+    });
+    await ui.drawn();
+
+    const result = await $.config.set({
+      key: "theme",
+      value: "dark",
+      previous: "light",
+      provider: { plugin: "engine", tier: "core" },
+      origin: { kind: "composer" },
+    });
+
+    expect(result).toEqual({ deny: "locked" });
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row" },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [{
+              type: "Text",
+              props: { color: "#000004", backgroundColor: "#eeeeee" },
+              children: [
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+                "a",
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+              ],
+            }],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
   });
 });
