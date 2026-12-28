@@ -9,6 +9,7 @@ import { renderBlock } from "./block.tsx";
 const FIRST_BLOCK_PREFIX = "⏺ ";
 const FOLLOWING_BLOCK_PREFIX = "  ";
 const SUMMARY_MARK = " · summary";
+const MARGIN_TOP = 1;
 
 const SUMMARY_NODE: StyledNode = {
   style: { dimColor: true },
@@ -59,7 +60,7 @@ export const renderAssistantMessage = (
   const drawnBlocks = isSummary ? toSummarizedBlocks(blocks) : blocks;
 
   return (
-    <Box flexDirection="row">
+    <Box flexDirection="row" marginTop={MARGIN_TOP}>
       <Box flexShrink={0}>
         <Text>{toPrefix(isFirstOfReply)}</Text>
       </Box>

@@ -79,7 +79,7 @@ describe("AssistantMessage", () => {
 
     expect(await ui.drawn()).toEqual({
       type: "Box",
-      props: { flexDirection: "row" },
+      props: { flexDirection: "row", marginTop: 1 },
       children: [
         {
           type: "Box",
@@ -175,7 +175,7 @@ describe("AssistantMessage", () => {
 
     expect(await ui.drawn()).toEqual({
       type: "Box",
-      props: { flexDirection: "row" },
+      props: { flexDirection: "row", marginTop: 1 },
       children: [
         {
           type: "Box",
@@ -224,7 +224,7 @@ describe("AssistantMessage", () => {
 
     expect(await ui.drawn()).toEqual({
       type: "Box",
-      props: { flexDirection: "row" },
+      props: { flexDirection: "row", marginTop: 1 },
       children: [
         {
           type: "Box",
@@ -413,7 +413,7 @@ describe("AssistantMessage", () => {
 
     expect(await ui.drawn()).toEqual({
       type: "Box",
-      props: { flexDirection: "row" },
+      props: { flexDirection: "row", marginTop: 1 },
       children: [
         {
           type: "Box",
@@ -563,7 +563,7 @@ describe("AssistantMessage", () => {
 
     expect(await ui.drawn()).toEqual({
       type: "Box",
-      props: { flexDirection: "row" },
+      props: { flexDirection: "row", marginTop: 1 },
       children: [
         {
           type: "Box",
@@ -654,7 +654,7 @@ describe("AssistantMessage", () => {
 
     expect(await ui.drawn()).toEqual({
       type: "Box",
-      props: { flexDirection: "row" },
+      props: { flexDirection: "row", marginTop: 1 },
       children: [
         {
           type: "Box",
@@ -703,7 +703,7 @@ describe("AssistantMessage", () => {
 
     expect(await ui.drawn()).toEqual({
       type: "Box",
-      props: { flexDirection: "row" },
+      props: { flexDirection: "row", marginTop: 1 },
       children: [
         {
           type: "Box",
@@ -763,7 +763,7 @@ describe("AssistantMessage", () => {
     expect(result).toEqual({ value: "light" });
     expect(await ui.drawn()).toEqual({
       type: "Box",
-      props: { flexDirection: "row" },
+      props: { flexDirection: "row", marginTop: 1 },
       children: [
         {
           type: "Box",
@@ -822,7 +822,7 @@ describe("AssistantMessage", () => {
     expect(result).toEqual({ deny: "locked" });
     expect(await ui.drawn()).toEqual({
       type: "Box",
-      props: { flexDirection: "row" },
+      props: { flexDirection: "row", marginTop: 1 },
       children: [
         {
           type: "Box",
