@@ -4,24 +4,37 @@ import type { ThemeRegistration } from "shiki/core";
 import type { ColorScheme } from "./colorScheme.ts";
 import type { MarkdownTheme } from "./markdownTheme.ts";
 
+import { readDataFile } from "../dataFile.ts";
+
 import { toColorScheme } from "./colorScheme.ts";
 import { toMarkdownTheme } from "./markdownTheme.ts";
 
 export const THEME_SETTING_KEY = "theme";
 
-type ThemeLoader = {
+export type ThemeLoader = {
   themeIds: Readonly<Record<ColorScheme, string>>;
-  themes: Map<string, Promise<MarkdownTheme>>;
+  themes: Map<string, Promise<Theme>>;
   colorScheme: Promise<ColorScheme> | undefined;
+};
+
+export type Theme = {
+  id: string;
+  registration: ThemeRegistration;
+  markdownTheme: MarkdownTheme;
 };
 
 const loadTheme = async (
   $: EngineInterface,
   themeId: string,
-): Promise<MarkdownTheme> => {
-  const theme = await $.fs.read(`${$.plugin.root}/themes/${themeId}.json`);
+): Promise<Theme> => {
+  const theme = await readDataFile($, `themes/${themeId}.json`);
+  const registration = JSON.parse(theme) as ThemeRegistration;
 
-  return toMarkdownTheme(JSON.parse(theme) as ThemeRegistration);
+  return {
+    id: themeId,
+    registration,
+    markdownTheme: toMarkdownTheme(registration),
+  };
 };
 
 const readColorScheme = async ($: EngineInterface): Promise<ColorScheme> => {
@@ -41,7 +54,7 @@ export const createThemeLoader = (
 export const loadCurrentTheme = async (
   $: EngineInterface,
   loader: ThemeLoader,
-): Promise<MarkdownTheme> => {
+): Promise<Theme> => {
   loader.colorScheme ??= readColorScheme($);
   const themeId = loader.themeIds[await loader.colorScheme];
   const theme = loader.themes.get(themeId) ?? loadTheme($, themeId);

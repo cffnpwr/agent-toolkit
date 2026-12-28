@@ -34,8 +34,23 @@ export const toDataFiles = (
   const aliasEntries = languages.flatMap(
     ({ id, aliases }) => aliases.map((alias): [string, string] => [alias, id]),
   );
+  const aliases = new Map(aliasEntries);
+  const toEmbeddedLanguageIds = (
+    { embeddedLangs = [], embeddedLangsLazy = [] }: LanguageRegistration,
+  ): string[] => {
+    const ids = [...embeddedLangs, ...embeddedLangsLazy]
+      .map((name) => aliases.get(name) ?? name)
+      // 同梱していない言語は読み込めないため除外
+      .filter((id) => grammars.has(id));
+
+    return [...new Set(ids)];
+  };
   const index = {
-    languages: grammars.keys().toArray(),
+    languages: Object.fromEntries(
+      grammars.values().map((registration): [string, string[]] => {
+        return [registration.name, toEmbeddedLanguageIds(registration)];
+      }),
+    ),
     aliases: Object.fromEntries(aliasEntries),
     themes: Object.fromEntries(themes.map((theme) => [theme.id, theme.type])),
   };

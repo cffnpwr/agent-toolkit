@@ -1,9 +1,12 @@
 import type { TokenType } from "micromark-util-types";
 
+import type { HighlightCode } from "../highlight/codeHighlighter.ts";
 import type { MdNode } from "../markdown/parse.ts";
 import type { MarkdownTheme } from "../theme/markdownTheme.ts";
 
 import type { NodeStyle } from "./nodeStyle.ts";
+
+import { toFenceLanguageNames, toRaw } from "../markdown/parse.ts";
 
 import { toNodeStyle } from "./nodeStyle.ts";
 
@@ -69,8 +72,35 @@ const toCodeLines = (children: readonly MdNode[]): CodeLine[] => {
     });
 };
 
+const isContentLine = ({ code }: CodeLine): boolean => {
+  return code.every((child) => child.type !== "codeFencedFence");
+};
+
+const toHighlightedLines = (
+  highlightCode: HighlightCode,
+  codeBlock: MdNode,
+  lines: readonly CodeLine[],
+): (StyledNode[] | undefined)[] => {
+  const [languageName] = toFenceLanguageNames([codeBlock]);
+  const contentLines = lines.filter(isContentLine);
+  const code = contentLines
+    .map((line) => line.code.map(toRaw).join(""))
+    .join("\n");
+  const tokenLines = languageName === undefined
+    ? undefined
+    : highlightCode(languageName, code);
+
+  return lines.map((line) => {
+    // フェンスの行は`indexOf`が-1を返すため、トークンの行に対応しない
+    return tokenLines?.[contentLines.indexOf(line)]?.map(
+      ({ content, style }) => ({ style, children: [content] }),
+    );
+  });
+};
+
 const toStyledNode = (
   theme: MarkdownTheme,
+  highlightCode: HighlightCode,
   node: MdNode,
   ancestorTypes: readonly TokenType[],
 ): StyledNode[] => {
@@ -81,18 +111,23 @@ const toStyledNode = (
   const childAncestorTypes = [...ancestorTypes, node.type];
   const toStyledChildren = (children: readonly MdNode[]): StyledNode[] => {
     return children.flatMap(
-      (child) => toStyledNode(theme, child, childAncestorTypes),
+      (child) => {
+        return toStyledNode(theme, highlightCode, child, childAncestorTypes);
+      },
     );
   };
   const style = toNodeStyle(theme, node, ancestorTypes);
   if (CODE_BLOCK_TYPES.includes(node.type)) {
     // 引用の記号と字下げに背景色を付けないため、行ごとに内容だけをまとめる
-    return toCodeLines(node.children).flatMap(
+    const lines = toCodeLines(node.children);
+    const highlightedLines = toHighlightedLines(highlightCode, node, lines);
+
+    return lines.flatMap(
       ({ prefix, code, lineEnding }, index) => [
         ...toStyledChildren(prefix),
         {
           style,
-          children: toStyledChildren(code),
+          children: highlightedLines[index] ?? toStyledChildren(code),
           codeLine: index === 0 ? "first" as const : "following" as const,
         },
         ...toStyledChildren(lineEnding),
@@ -108,4 +143,7 @@ const toStyledNode = (
 export const toStyledNodes = (
   theme: MarkdownTheme,
   nodes: readonly MdNode[],
-): StyledNode[] => nodes.flatMap((node) => toStyledNode(theme, node, []));
+  highlightCode: HighlightCode,
+): StyledNode[] => {
+  return nodes.flatMap((node) => toStyledNode(theme, highlightCode, node, []));
+};

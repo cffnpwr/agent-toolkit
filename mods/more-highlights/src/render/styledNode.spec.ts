@@ -1,5 +1,6 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 
+import type { HighlightCode } from "../highlight/codeHighlighter.ts";
 import type { MarkdownTheme } from "../theme/markdownTheme.ts";
 
 import type { StyledNode } from "./styledNode.ts";
@@ -868,7 +869,7 @@ describe("toStyledNodes", () => {
   ])("[positive] $title", ({ markdown, styledNodes }) => {
     const nodes = parseMarkdown(markdown);
 
-    const result = toStyledNodes(theme, nodes);
+    const result = toStyledNodes(theme, nodes, () => undefined);
 
     expect(result).toEqual(styledNodes);
   });
@@ -880,7 +881,11 @@ describe("toStyledNodes", () => {
     };
     const nodes = parseMarkdown("`a`");
 
-    const result = toStyledNodes(themeWithoutInlineCodeColor, nodes);
+    const result = toStyledNodes(
+      themeWithoutInlineCodeColor,
+      nodes,
+      () => undefined,
+    );
 
     expect(result).toEqual([
       {
@@ -906,7 +911,7 @@ describe("toStyledNodes", () => {
     };
     const nodes = parseMarkdown("~~~");
 
-    const result = toStyledNodes(themeWithoutCodeColor, nodes);
+    const result = toStyledNodes(themeWithoutCodeColor, nodes, () => undefined);
 
     expect(result).toEqual([
       {
@@ -915,5 +920,150 @@ describe("toStyledNodes", () => {
         codeLine: "first",
       },
     ]);
+  });
+
+  test("[positive] 言語名のあるフェンスのコードブロックのとき本文の行をハイライトのトークンに置き換える", () => {
+    const highlightCode = mock<HighlightCode>(() => [
+      [
+        { content: "a", style: { color: "first" } },
+        { content: " b", style: { color: "second", italic: true } },
+      ],
+      [],
+      [{ content: "c", style: { color: "third" } }],
+    ]);
+    const nodes = parseMarkdown("```js\na b\n\nc\n```");
+
+    const result = toStyledNodes(theme, nodes, highlightCode);
+
+    expect(result).toEqual([
+      {
+        style: { color: "fencedCode", backgroundColor: "background" },
+        children: [
+          { style: { dimColor: true }, children: ["```"] },
+          { style: { color: "fenceInfo" }, children: ["js"] },
+        ],
+        codeLine: "first",
+      },
+      "\n",
+      {
+        style: { color: "fencedCode", backgroundColor: "background" },
+        children: [
+          { style: { color: "first" }, children: ["a"] },
+          { style: { color: "second", italic: true }, children: [" b"] },
+        ],
+        codeLine: "following",
+      },
+      "\n",
+      {
+        style: { color: "fencedCode", backgroundColor: "background" },
+        children: [],
+        codeLine: "following",
+      },
+      "\n",
+      {
+        style: { color: "fencedCode", backgroundColor: "background" },
+        children: [{ style: { color: "third" }, children: ["c"] }],
+        codeLine: "following",
+      },
+      "\n",
+      {
+        style: { color: "fencedCode", backgroundColor: "background" },
+        children: [
+          { style: { dimColor: true }, children: ["```"] },
+        ],
+        codeLine: "following",
+      },
+    ]);
+    expect(highlightCode.mock.calls).toEqual([["js", "a b\n\nc"]]);
+  });
+
+  test("[positive] 引用の中のフェンスのコードブロックのとき引用の記号を除いたコードをハイライトする", () => {
+    const highlightCode = mock<HighlightCode>(() => [
+      [{ content: "a", style: { color: "first" } }],
+      [{ content: "b", style: { color: "second" } }],
+    ]);
+    const nodes = parseMarkdown("> ```js\n> a\n> b");
+
+    const result = toStyledNodes(theme, nodes, highlightCode);
+
+    expect(result).toEqual([{
+      style: { color: "quote" },
+      children: [
+        {
+          style: { dimColor: true },
+          children: [">"],
+        },
+        " ",
+        {
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: [
+            { style: { dimColor: true }, children: ["```"] },
+            { style: { color: "fenceInfo" }, children: ["js"] },
+          ],
+          codeLine: "first",
+        },
+        "\n",
+        {
+          style: { dimColor: true },
+          children: [">"],
+        },
+        " ",
+        {
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: [{ style: { color: "first" }, children: ["a"] }],
+          codeLine: "following",
+        },
+        "\n",
+        {
+          style: { dimColor: true },
+          children: [">"],
+        },
+        " ",
+        {
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: [{ style: { color: "second" }, children: ["b"] }],
+          codeLine: "following",
+        },
+      ],
+    }]);
+    expect(highlightCode.mock.calls).toEqual([["js", "a\nb"]]);
+  });
+
+  test("[positive] 言語名のないフェンスのコードブロックとインデントコードブロックのときハイライトを呼び出さずコードをそのまま返す", () => {
+    const highlightCode = mock<HighlightCode>(() => [
+      [{ content: "highlighted", style: { color: "first" } }],
+    ]);
+    const nodes = parseMarkdown("```\na\n```\n\n    b");
+
+    const result = toStyledNodes(theme, nodes, highlightCode);
+
+    expect(result).toEqual([
+      {
+        style: { color: "fencedCode", backgroundColor: "background" },
+        children: [{ style: { dimColor: true }, children: ["```"] }],
+        codeLine: "first",
+      },
+      "\n",
+      {
+        style: { color: "fencedCode", backgroundColor: "background" },
+        children: ["a"],
+        codeLine: "following",
+      },
+      "\n",
+      {
+        style: { color: "fencedCode", backgroundColor: "background" },
+        children: [{ style: { dimColor: true }, children: ["```"] }],
+        codeLine: "following",
+      },
+      "\n",
+      "\n",
+      "    ",
+      {
+        style: { color: "indentedCode", backgroundColor: "background" },
+        children: ["b"],
+        codeLine: "first",
+      },
+    ]);
+    expect(highlightCode.mock.calls).toEqual([]);
   });
 });

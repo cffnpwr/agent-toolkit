@@ -7,6 +7,8 @@ import type {
   TextStyle,
 } from "../theme/markdownTheme.ts";
 
+import { toRaw } from "../markdown/parse.ts";
+
 const SETEXT_HEADING_LEVEL_1_MARK = "=";
 
 const CONTAINER_TYPES: readonly TokenType[] = [
@@ -101,10 +103,6 @@ type TokenNode = Exclude<MdNode, { type: "Text"; }>;
 export type NodeStyle = TextStyle & {
   dimColor?: true;
   backgroundColor?: string;
-};
-
-const toRaw = (node: MdNode): string => {
-  return node.type === "Text" ? node.raw : node.children.map(toRaw).join("");
 };
 
 const toHeadingLevel = (heading: TokenNode): number => {

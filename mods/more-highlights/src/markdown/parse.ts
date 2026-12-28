@@ -72,6 +72,22 @@ const toNodes = (text: string, events: readonly Event[]): MdNode[] => {
   return readSiblings();
 };
 
+export const toRaw = (node: MdNode): string => {
+  return node.type === "Text" ? node.raw : node.children.map(toRaw).join("");
+};
+
+export const toFenceLanguageNames = (nodes: readonly MdNode[]): string[] => {
+  return nodes.flatMap((node) => {
+    if (node.type === "Text") {
+      return [];
+    }
+
+    return node.type === "codeFencedFenceInfo"
+      ? [toRaw(node)]
+      : toFenceLanguageNames(node.children);
+  });
+};
+
 export const parseMarkdown = (text: string): MdNode[] => {
   const chunks = preprocess()(text, undefined, true);
   const events = postprocess(

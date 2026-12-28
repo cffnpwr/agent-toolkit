@@ -50,11 +50,22 @@ const toScopePath = (scopeNames: readonly string[]): ScopePath => {
   );
 };
 
+export const toTypefaceStyle = (fontStyle: number): TextStyle => {
+  const { italic, bold, underline, strikethrough } = FONT_STYLES;
+
+  return {
+    ...((fontStyle & bold) !== 0 && { weight: "bold" }),
+    ...((fontStyle & italic) !== 0 && { italic: true }),
+    ...((fontStyle & underline) !== 0 && { underline: true }),
+    ...((fontStyle & strikethrough) !== 0 && { strikethrough: true }),
+  };
+};
+
 const toTextStyle = (
   theme: Theme,
   scopeNames: readonly string[],
 ): TextStyle => {
-  const { notSet, italic, bold, underline, strikethrough } = FONT_STYLES;
+  const { notSet } = FONT_STYLES;
   const defaults = theme.getDefaults();
   const scopePathNames = [ROOT_SCOPE_NAME, ...scopeNames];
   // 色と書体を指定する最も内側のスコープの値を使用するため外側から順に照合
@@ -73,10 +84,7 @@ const toTextStyle = (
     ...(colorId !== defaults.foregroundId && {
       color: theme.getColorMap()[colorId],
     }),
-    ...((fontStyle & bold) !== 0 && { weight: "bold" }),
-    ...((fontStyle & italic) !== 0 && { italic: true }),
-    ...((fontStyle & underline) !== 0 && { underline: true }),
-    ...((fontStyle & strikethrough) !== 0 && { strikethrough: true }),
+    ...toTypefaceStyle(fontStyle),
   };
 };
 

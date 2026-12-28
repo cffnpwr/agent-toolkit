@@ -7,6 +7,8 @@ const MAX_DRAWN_CHARACTERS = 100_000;
 const PREFIX_LENGTH = 2;
 const SUMMARY_MARK_LENGTH = 10;
 const THEME_PATH = /\/themes\/github-dark\.json$/;
+const INDEX_PATH = /\/index\.json$/;
+const GRAMMAR_PATH = /\/langs\/fixture\.json$/;
 
 const THEME = JSON.stringify({
   name: "fixture",
@@ -19,7 +21,19 @@ const THEME = JSON.stringify({
     },
     { scope: "markup.inline.raw", settings: { foreground: "#000002" } },
     { scope: "markup.fenced_code.block", settings: { foreground: "#000003" } },
+    {
+      scope: "keyword",
+      settings: { foreground: "#000005", fontStyle: "italic" },
+    },
   ],
+});
+
+const INDEX = JSON.stringify({ languages: { fixture: [] }, aliases: {} });
+
+const GRAMMAR = JSON.stringify({
+  name: "fixture",
+  scopeName: "source.fixture",
+  patterns: [{ match: "\\bkey\\b", name: "keyword.fixture" }],
 });
 
 const LIGHT_THEME = JSON.stringify({
@@ -213,6 +227,7 @@ describe("AssistantMessage", () => {
     });
     on("config.list", () => ({ value: toConfigRows("dark") }));
     on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("fs.read", { path: INDEX_PATH }, () => ({ value: INDEX }));
 
     const ui = await $.ui.mount({
       plugin: PLUGIN_NAME,
@@ -848,6 +863,111 @@ describe("AssistantMessage", () => {
       ],
       part: { plugin: PLUGIN_NAME },
     });
+  });
+
+  test("[positive] 端末で言語名のあるコードブロックを描画するとコードをテーマの配色でハイライトして描画する", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("fs.read", { path: INDEX_PATH }, () => ({ value: INDEX }));
+    on("fs.read", { path: GRAMMAR_PATH }, () => ({ value: GRAMMAR }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: "```Fixture\nkey a", isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Box",
+            props: { flexDirection: "row" },
+            children: [
+              { type: "Box", props: { flexShrink: 0, width: 0 } },
+              {
+                type: "Box",
+                props: { flexDirection: "column" },
+                children: [
+                  {
+                    type: "Box",
+                    props: { flexDirection: "column" },
+                    children: [{
+                      type: "Box",
+                      props: { backgroundColor: "#111111", paddingRight: 1 },
+                      children: [{
+                        type: "Text",
+                        props: {
+                          color: "#000003",
+                          backgroundColor: "#111111",
+                        },
+                        children: [
+                          {
+                            type: "Text",
+                            props: { dimColor: true },
+                            children: ["```"],
+                          },
+                          {
+                            type: "Text",
+                            props: { color: "#000003" },
+                            children: ["Fixture"],
+                          },
+                        ],
+                      }],
+                    }],
+                  },
+                  {
+                    type: "Box",
+                    props: { flexDirection: "column" },
+                    children: [{
+                      type: "Box",
+                      props: { backgroundColor: "#111111", paddingRight: 1 },
+                      children: [{
+                        type: "Text",
+                        props: {
+                          color: "#000003",
+                          backgroundColor: "#111111",
+                        },
+                        children: [
+                          {
+                            type: "Text",
+                            props: { color: "#000005", italic: true },
+                            children: ["key"],
+                          },
+                          {
+                            type: "Text",
+                            props: { color: "#AAAAAA" },
+                            children: [" a"],
+                          },
+                        ],
+                      }],
+                    }],
+                  },
+                ],
+              },
+            ],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
   });
 });
 

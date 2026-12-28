@@ -1,21 +1,21 @@
 import type { PromptOrigin, Register } from "claude-code";
 
+import { createCodeHighlighter } from "./highlight/codeHighlighter.ts";
 import {
   countDrawnCharacters,
   renderAssistantMessage,
 } from "./render/assistantMessage.tsx";
-import { toMessageBlocks } from "./render/messageBlocks.ts";
 import {
   countUserMessageCharacters,
   renderUserMessage,
 } from "./render/userMessage.tsx";
 import {
   createThemeLoader,
-  loadCurrentTheme,
   setThemeSetting,
   THEME_SETTING_KEY,
 } from "./theme/themeLoader.ts";
 import { parseThemeOptions } from "./theme/themeOptions.ts";
+import { toThemedBlocks } from "./themedRender.ts";
 
 const MAX_DRAWN_CHARACTERS = 100_000;
 const PERSON_ORIGIN_KINDS: ReadonlySet<PromptOrigin["kind"]> = new Set([
@@ -26,6 +26,10 @@ const PERSON_ORIGIN_KINDS: ReadonlySet<PromptOrigin["kind"]> = new Set([
 export const register: Register = (on, options) => {
   const { darkTheme, lightTheme } = parseThemeOptions(options);
   const themeLoader = createThemeLoader({ dark: darkTheme, light: lightTheme });
+  const renderer = {
+    themeLoader,
+    prepareHighlight: createCodeHighlighter(),
+  };
 
   on("config.set", { key: THEME_SETTING_KEY }, async ($, e, next) => {
     const result = await next(e);
@@ -52,7 +56,7 @@ export const register: Register = (on, options) => {
     return renderAssistantMessage(
       $.ui.resolve(e),
       message,
-      toMessageBlocks(await loadCurrentTheme($, themeLoader), text),
+      await toThemedBlocks($, renderer, text),
     );
   });
   on("ui.render", { component: "UserMessage" }, async ($, e, next) => {
@@ -67,7 +71,7 @@ export const register: Register = (on, options) => {
 
     return renderUserMessage(
       $.ui.resolve(e),
-      toMessageBlocks(await loadCurrentTheme($, themeLoader), text),
+      await toThemedBlocks($, renderer, text),
     );
   });
 };

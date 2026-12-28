@@ -4,12 +4,18 @@ import type { TokenType } from "micromark-util-types";
 
 import type { MdNode } from "./parse.ts";
 
-import { parseMarkdown } from "./parse.ts";
+import { parseMarkdown, toFenceLanguageNames } from "./parse.ts";
 
 type ParseCase = {
   title: string;
   markdown: string;
   nodes: MdNode[];
+};
+
+type LanguageNameCase = {
+  title: string;
+  markdown: string;
+  languageNames: string[];
 };
 
 const token = (type: TokenType, ...children: MdNode[]): MdNode => ({
@@ -290,5 +296,41 @@ describe("parseMarkdown", () => {
     },
   ])("[positive] $title", ({ markdown, nodes }) => {
     expect(parseMarkdown(markdown)).toEqual(nodes);
+  });
+});
+
+describe("toFenceLanguageNames", () => {
+  test.each<LanguageNameCase>([
+    {
+      title: "本文が言語名のあるフェンスのコードブロックのときその言語名を返す",
+      markdown: "```js\na\n```",
+      languageNames: ["js"],
+    },
+    {
+      title: "フェンスの言語名の後に付加情報があるとき言語名だけを返す",
+      markdown: "```js title\na\n```",
+      languageNames: ["js"],
+    },
+    {
+      title: "本文が引用とリストの中のフェンスのコードブロックを含むとき出現順にすべての言語名を返す",
+      markdown: "```js\na\n```\n\n> ~~~Py\n> b\n> ~~~\n\n- ```js\n  c\n  ```",
+      languageNames: ["js", "Py", "js"],
+    },
+    {
+      title: "本文が言語名のないフェンスのコードブロックのとき空の配列を返す",
+      markdown: "```\na\n```",
+      languageNames: [],
+    },
+    {
+      title: "本文がインデントコードブロックとインラインコードのとき空の配列を返す",
+      markdown: "`js`\n\n    js",
+      languageNames: [],
+    },
+  ])("[positive] $title", ({ markdown, languageNames }) => {
+    const nodes = parseMarkdown(markdown);
+
+    const result = toFenceLanguageNames(nodes);
+
+    expect(result).toEqual(languageNames);
   });
 });
