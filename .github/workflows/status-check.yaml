@@ -18,4 +18,4 @@ jobs:
       pull-requests: read
       checks: read
       statuses: read
-    uses: cffnpwr/actions/.github/workflows/status-check.yaml@917558e02ab388b524fad8550c4b08eccec2d5b4 # main
+    uses: cffnpwr/actions/.github/workflows/status-check.yaml@b4c75f9a127fba82e62157c7ede8dfad6a552e93 # main
