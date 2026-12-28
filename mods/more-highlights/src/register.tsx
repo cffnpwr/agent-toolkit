@@ -1,10 +1,14 @@
-import type { Register } from "claude-code";
+import type { PromptOrigin, Register } from "claude-code";
 
 import {
   countDrawnCharacters,
   renderAssistantMessage,
 } from "./render/assistantMessage.tsx";
 import { toMessageBlocks } from "./render/messageBlocks.ts";
+import {
+  countUserMessageCharacters,
+  renderUserMessage,
+} from "./render/userMessage.tsx";
 import {
   createThemeLoader,
   loadCurrentTheme,
@@ -14,6 +18,10 @@ import {
 import { parseThemeOptions } from "./theme/themeOptions.ts";
 
 const MAX_DRAWN_CHARACTERS = 100_000;
+const PERSON_ORIGIN_KINDS: ReadonlySet<PromptOrigin["kind"]> = new Set([
+  "composer",
+  "bridge",
+]);
 
 export const register: Register = (on, options) => {
   const { darkTheme, lightTheme } = parseThemeOptions(options);
@@ -47,5 +55,19 @@ export const register: Register = (on, options) => {
       toMessageBlocks(await loadCurrentTheme($, themeLoader), text),
     );
   });
-  on("ui.render", { component: "UserMessage" }, (_$, e, next) => next(e));
+  on("ui.render", { component: "UserMessage" }, async ($, e, next) => {
+    const { text, origin } = e.props;
+    if (
+      e.surface !== "terminal"
+      || !PERSON_ORIGIN_KINDS.has(origin.kind)
+      || countUserMessageCharacters(text) > MAX_DRAWN_CHARACTERS
+    ) {
+      return next(e);
+    }
+
+    return renderUserMessage(
+      $.ui.resolve(e),
+      toMessageBlocks(await loadCurrentTheme($, themeLoader), text),
+    );
+  });
 };

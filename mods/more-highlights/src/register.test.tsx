@@ -850,3 +850,392 @@ describe("AssistantMessage", () => {
     });
   });
 });
+
+describe("UserMessage", () => {
+  test("[positive] 端末で入力したプロンプトを描画すると行の背景色と先頭の記号とテーマの配色で描画する", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      props: {
+        text: "`a`\n> ```\n> b\n> ```",
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: {
+        backgroundColor: "userMessageBackground",
+        flexDirection: "row",
+        marginTop: 1,
+        paddingRight: 1,
+      },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{
+            type: "Text",
+            props: { dimColor: true },
+            children: ["❯ "],
+          }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [
+            {
+              type: "Text",
+              props: { color: "text" },
+              children: [{
+                type: "Text",
+                props: { color: "#000002", backgroundColor: "#111111" },
+                children: [
+                  {
+                    type: "Text",
+                    props: { dimColor: true },
+                    children: ["`"],
+                  },
+                  "a",
+                  {
+                    type: "Text",
+                    props: { dimColor: true },
+                    children: ["`"],
+                  },
+                ],
+              }],
+            },
+            {
+              type: "Box",
+              props: { flexDirection: "row" },
+              children: [
+                { type: "Box", props: { flexShrink: 0, width: 2 } },
+                {
+                  type: "Box",
+                  props: { flexDirection: "column" },
+                  children: [
+                    {
+                      type: "Box",
+                      props: { flexDirection: "column" },
+                      children: [
+                        {
+                          type: "Box",
+                          props: { position: "absolute", top: 0, left: -2 },
+                          children: [{
+                            type: "Text",
+                            props: { color: "text" },
+                            children: [
+                              {
+                                type: "Text",
+                                props: { dimColor: true },
+                                children: [">"],
+                              },
+                              " ",
+                            ],
+                          }],
+                        },
+                        {
+                          type: "Box",
+                          props: { backgroundColor: "#111111", paddingRight: 1 },
+                          children: [{
+                            type: "Text",
+                            props: {
+                              color: "#000003",
+                              backgroundColor: "#111111",
+                            },
+                            children: [{
+                              type: "Text",
+                              props: { dimColor: true },
+                              children: ["```"],
+                            }],
+                          }],
+                        },
+                      ],
+                    },
+                    {
+                      type: "Box",
+                      props: { flexDirection: "column" },
+                      children: [
+                        {
+                          type: "Box",
+                          props: { position: "absolute", top: 0, left: -2 },
+                          children: [{
+                            type: "Text",
+                            props: { color: "text" },
+                            children: [
+                              {
+                                type: "Text",
+                                props: { dimColor: true },
+                                children: [">"],
+                              },
+                              " ",
+                            ],
+                          }],
+                        },
+                        {
+                          type: "Box",
+                          props: { backgroundColor: "#111111", paddingRight: 1 },
+                          children: [{
+                            type: "Text",
+                            props: {
+                              color: "#000003",
+                              backgroundColor: "#111111",
+                            },
+                            children: ["b"],
+                          }],
+                        },
+                      ],
+                    },
+                    {
+                      type: "Box",
+                      props: { flexDirection: "column" },
+                      children: [
+                        {
+                          type: "Box",
+                          props: { position: "absolute", top: 0, left: -2 },
+                          children: [{
+                            type: "Text",
+                            props: { color: "text" },
+                            children: [
+                              {
+                                type: "Text",
+                                props: { dimColor: true },
+                                children: [">"],
+                              },
+                              " ",
+                            ],
+                          }],
+                        },
+                        {
+                          type: "Box",
+                          props: { backgroundColor: "#111111", paddingRight: 1 },
+                          children: [{
+                            type: "Text",
+                            props: {
+                              color: "#000003",
+                              backgroundColor: "#111111",
+                            },
+                            children: [{
+                              type: "Text",
+                              props: { dimColor: true },
+                              children: ["```"],
+                            }],
+                          }],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] Remote Controlから入力したプロンプトを描画すると行の背景色と先頭の記号を描画する", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      props: {
+        text: "a",
+        origin: { kind: "bridge" },
+        isExpanded: false,
+      },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: {
+        backgroundColor: "userMessageBackground",
+        flexDirection: "row",
+        marginTop: 1,
+        paddingRight: 1,
+      },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{
+            type: "Text",
+            props: { dimColor: true },
+            children: ["❯ "],
+          }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            props: { color: "text" },
+            children: ["a"],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] バックグラウンドタスクの通知を描画するとエンジンの描画を表示する", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      props: {
+        text: "a",
+        origin: { kind: "task-notification" },
+        isExpanded: false,
+        task: { id: "task", status: "completed" },
+      },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Text",
+      children: ["engine"],
+      part: { plugin: "test" },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] 端末以外の表示環境でプロンプトを描画するとエンジンの描画を表示する", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "desktop",
+      component: "UserMessage",
+      requestId: "message",
+      props: {
+        text: "a",
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Text",
+      children: ["engine"],
+      part: { plugin: "test" },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] 描画する文字数の合計が上限と同じとき本文を切り詰めずに描画する", async ($, on) => {
+    const text = "a".repeat(MAX_DRAWN_CHARACTERS - PREFIX_LENGTH);
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      props: {
+        text: text,
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: {
+        backgroundColor: "userMessageBackground",
+        flexDirection: "row",
+        marginTop: 1,
+        paddingRight: 1,
+      },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{
+            type: "Text",
+            props: { dimColor: true },
+            children: ["❯ "],
+          }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            props: { color: "text" },
+            children: [text],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] 描画する文字数の合計が上限を1文字超えるときエンジンの描画を表示する", async ($, on) => {
+    const text = "a".repeat(MAX_DRAWN_CHARACTERS - PREFIX_LENGTH + 1);
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      props: {
+        text: text,
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Text",
+      children: ["engine"],
+      part: { plugin: "test" },
+    });
+    await ui.unmount();
+  });
+});

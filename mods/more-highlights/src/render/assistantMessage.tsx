@@ -64,7 +64,7 @@ export const renderAssistantMessage = (
         <Text>{toPrefix(isFirstOfReply)}</Text>
       </Box>
       <Box flexDirection="column" flexGrow={1}>
-        {drawnBlocks.map((block) => renderBlock(elements, block))}
+        {drawnBlocks.map((block) => renderBlock(elements, block, {}))}
       </Box>
     </Box>
   );

@@ -1,5 +1,7 @@
 import type { ElementTable, RenderElement, RenderNode } from "claude-code";
 
+import type { TextStyle } from "../theme/markdownTheme.ts";
+
 import type { StyledBlock } from "./styledBlock.ts";
 import type { StyledNode } from "./styledNode.ts";
 
@@ -32,13 +34,14 @@ const renderCodeLine = (
   { Box, Text }: Elements,
   { style, prefixWidth }: CodeBlock,
   { prefix, children }: CodeLine,
+  textStyle: TextStyle,
 ): RenderElement => {
   // 背景色のBoxの中に置くと背景色が付くため、接頭辞は背景色のBoxの左に絶対位置で描画
   const prefixElements = prefix.length === 0
     ? []
     : [
       <Box position="absolute" top={0} left={-prefixWidth}>
-        <Text>{renderNodes(Text, prefix)}</Text>
+        <Text {...textStyle}>{renderNodes(Text, prefix)}</Text>
       </Box>,
     ];
 
@@ -59,6 +62,7 @@ const renderCodeLine = (
 const renderCodeBlock = (
   elements: Elements,
   block: CodeBlock,
+  textStyle: TextStyle,
 ): RenderElement => {
   const { Box } = elements;
 
@@ -66,7 +70,9 @@ const renderCodeBlock = (
     <Box flexDirection="row">
       <Box flexShrink={0} width={block.prefixWidth} />
       <Box flexDirection="column">
-        {block.lines.map((line) => renderCodeLine(elements, block, line))}
+        {block.lines.map((line) => {
+          return renderCodeLine(elements, block, line, textStyle);
+        })}
       </Box>
     </Box>
   );
@@ -75,12 +81,13 @@ const renderCodeBlock = (
 export const renderBlock = (
   elements: Elements,
   block: StyledBlock,
+  textStyle: TextStyle,
 ): RenderElement => {
   if (block.type === "code") {
-    return renderCodeBlock(elements, block);
+    return renderCodeBlock(elements, block, textStyle);
   }
 
   const { Text } = elements;
 
-  return <Text>{renderNodes(Text, block.nodes)}</Text>;
+  return <Text {...textStyle}>{renderNodes(Text, block.nodes)}</Text>;
 };
