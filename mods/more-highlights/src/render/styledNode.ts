@@ -7,9 +7,66 @@ import type { NodeStyle } from "./nodeStyle.ts";
 
 import { toNodeStyle } from "./nodeStyle.ts";
 
+const CODE_BLOCK_TYPES: readonly TokenType[] = ["codeFenced", "codeIndented"];
+
+const CODE_LINE_PREFIX_TYPES: readonly MdNode["type"][] = [
+  "blockQuotePrefix",
+  "listItemIndent",
+  "linePrefix",
+];
+
+type CodeLine = {
+  prefix: readonly MdNode[];
+  code: readonly MdNode[];
+  lineEnding: readonly MdNode[];
+};
+
 export type StyledNode = string | {
   style: NodeStyle;
   children: readonly StyledNode[];
+  codeLine?: "first" | "following";
+};
+
+// 閉じるフェンスの字下げはフェンスの中にあるため、フェンスの前に取り出す
+const toLineChildren = (child: MdNode): MdNode[] => {
+  if (child.type !== "codeFencedFence") {
+    return [child];
+  }
+
+  const isLinePrefix = (node: MdNode): boolean => node.type === "linePrefix";
+
+  return [
+    ...child.children.filter(isLinePrefix),
+    {
+      ...child,
+      children: child.children.filter((node) => !isLinePrefix(node)),
+    },
+  ];
+};
+
+const toCodeLines = (children: readonly MdNode[]): CodeLine[] => {
+  const lines: MdNode[][] = [[]];
+  for (const child of children.flatMap(toLineChildren)) {
+    lines.at(-1)?.push(child);
+    if (child.type === "lineEnding") {
+      lines.push([]);
+    }
+  }
+
+  return lines
+    // 改行で終わるコードブロックの最後の行は内容を持たないため除外
+    .filter((line) => line.length > 0)
+    .map((line) => {
+      const prefix = line.filter(
+        (child) => CODE_LINE_PREFIX_TYPES.includes(child.type),
+      );
+      const lineEnding = line.filter((child) => child.type === "lineEnding");
+      const code = line.filter(
+        (child) => !prefix.includes(child) && !lineEnding.includes(child),
+      );
+
+      return { prefix, code, lineEnding };
+    });
 };
 
 const toStyledNode = (
@@ -22,10 +79,28 @@ const toStyledNode = (
   }
 
   const childAncestorTypes = [...ancestorTypes, node.type];
-  const children = node.children.flatMap(
-    (child) => toStyledNode(theme, child, childAncestorTypes),
-  );
+  const toStyledChildren = (children: readonly MdNode[]): StyledNode[] => {
+    return children.flatMap(
+      (child) => toStyledNode(theme, child, childAncestorTypes),
+    );
+  };
   const style = toNodeStyle(theme, node, ancestorTypes);
+  if (CODE_BLOCK_TYPES.includes(node.type)) {
+    // 引用の記号と字下げに背景色を付けないため、行ごとに内容だけをまとめる
+    return toCodeLines(node.children).flatMap(
+      ({ prefix, code, lineEnding }, index) => [
+        ...toStyledChildren(prefix),
+        {
+          style,
+          children: toStyledChildren(code),
+          codeLine: index === 0 ? "first" as const : "following" as const,
+        },
+        ...toStyledChildren(lineEnding),
+      ],
+    );
+  }
+
+  const children = toStyledChildren(node.children);
 
   return Object.keys(style).length === 0 ? children : [{ style, children }];
 };

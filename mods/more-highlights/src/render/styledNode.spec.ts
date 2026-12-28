@@ -42,6 +42,9 @@ const theme: MarkdownTheme = {
     listMarker: { color: "listMarker" },
     thematicBreak: { color: "thematicBreak" },
     paragraph: { color: "paragraph" },
+    fenceInfo: { color: "fenceInfo" },
+    fencedCode: { color: "fencedCode" },
+    indentedCode: { color: "indentedCode" },
   },
 };
 
@@ -621,20 +624,245 @@ describe("toStyledNodes", () => {
       ],
     },
     {
-      title: "本文がフェンスのコードブロックのときフェンスだけを薄い色にする",
-      markdown: "```\na\n```",
+      title: "本文がフェンスのコードブロックのとき行ごとにコードブロックの色と背景色を付ける",
+      markdown: "```js\na\n\nb\n```",
       styledNodes: [
         {
-          style: { dimColor: true },
-          children: ["```"],
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: [
+            {
+              style: { dimColor: true },
+              children: ["```"],
+            },
+            {
+              style: { color: "fenceInfo" },
+              children: ["js"],
+            },
+          ],
+          codeLine: "first",
         },
-        "\n",
-        "a",
         "\n",
         {
-          style: { dimColor: true },
-          children: ["```"],
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: ["a"],
+          codeLine: "following",
         },
+        "\n",
+        {
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: [],
+          codeLine: "following",
+        },
+        "\n",
+        {
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: ["b"],
+          codeLine: "following",
+        },
+        "\n",
+        {
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: [
+            {
+              style: { dimColor: true },
+              children: ["```"],
+            },
+          ],
+          codeLine: "following",
+        },
+      ],
+    },
+    {
+      title: "本文が引用の中のフェンスのコードブロックのとき引用の記号をコードの行の外に置く",
+      markdown: "> ```\n> a\n>\n> ```",
+      styledNodes: [
+        {
+          style: { color: "quote" },
+          children: [
+            {
+              style: { dimColor: true },
+              children: [">"],
+            },
+            " ",
+            {
+              style: { color: "fencedCode", backgroundColor: "background" },
+              children: [
+                {
+                  style: { dimColor: true },
+                  children: ["```"],
+                },
+              ],
+              codeLine: "first",
+            },
+            "\n",
+            {
+              style: { dimColor: true },
+              children: [">"],
+            },
+            " ",
+            {
+              style: { color: "fencedCode", backgroundColor: "background" },
+              children: ["a"],
+              codeLine: "following",
+            },
+            "\n",
+            {
+              style: { dimColor: true },
+              children: [">"],
+            },
+            {
+              style: { color: "fencedCode", backgroundColor: "background" },
+              children: [],
+              codeLine: "following",
+            },
+            "\n",
+            {
+              style: { dimColor: true },
+              children: [">"],
+            },
+            " ",
+            {
+              style: { color: "fencedCode", backgroundColor: "background" },
+              children: [
+                {
+                  style: { dimColor: true },
+                  children: ["```"],
+                },
+              ],
+              codeLine: "following",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: "本文がリストの中のフェンスのコードブロックのときリストの字下げをコードの行の外に置く",
+      markdown: "- ```\n  a\n  ```",
+      styledNodes: [
+        {
+          style: { color: "list" },
+          children: [
+            {
+              style: { color: "listMarker" },
+              children: ["-"],
+            },
+            " ",
+            {
+              style: { color: "fencedCode", backgroundColor: "background" },
+              children: [
+                {
+                  style: { dimColor: true },
+                  children: ["```"],
+                },
+              ],
+              codeLine: "first",
+            },
+            "\n",
+            "  ",
+            {
+              style: { color: "fencedCode", backgroundColor: "background" },
+              children: ["a"],
+              codeLine: "following",
+            },
+            "\n",
+            "  ",
+            {
+              style: { color: "fencedCode", backgroundColor: "background" },
+              children: [
+                {
+                  style: { dimColor: true },
+                  children: ["```"],
+                },
+              ],
+              codeLine: "following",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: "本文がインデントコードブロックのとき字下げをコードの行の外に置く",
+      markdown: "    a\n  \n      b",
+      styledNodes: [
+        "    ",
+        {
+          style: { color: "indentedCode", backgroundColor: "background" },
+          children: ["a"],
+          codeLine: "first",
+        },
+        "\n",
+        "  ",
+        {
+          style: { color: "indentedCode", backgroundColor: "background" },
+          children: [],
+          codeLine: "following",
+        },
+        "\n",
+        "    ",
+        {
+          style: { color: "indentedCode", backgroundColor: "background" },
+          children: ["  b"],
+          codeLine: "following",
+        },
+      ],
+    },
+    {
+      title: "本文が字下げしたフェンスのコードブロックのとき閉じるフェンスの字下げもコードの行の外に置く",
+      markdown: "  ```\n  a\n  ```",
+      styledNodes: [
+        "  ",
+        {
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: [
+            {
+              style: { dimColor: true },
+              children: ["```"],
+            },
+          ],
+          codeLine: "first",
+        },
+        "\n",
+        "  ",
+        {
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: ["a"],
+          codeLine: "following",
+        },
+        "\n",
+        "  ",
+        {
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: [
+            {
+              style: { dimColor: true },
+              children: ["```"],
+            },
+          ],
+          codeLine: "following",
+        },
+      ],
+    },
+    {
+      title: "本文が改行で終わる閉じていないフェンスのコードブロックのとき改行の後にコードの行を作らない",
+      markdown: "```\na\n",
+      styledNodes: [
+        {
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: [
+            {
+              style: { dimColor: true },
+              children: ["```"],
+            },
+          ],
+          codeLine: "first",
+        },
+        "\n",
+        {
+          style: { color: "fencedCode", backgroundColor: "background" },
+          children: ["a"],
+          codeLine: "following",
+        },
+        "\n",
       ],
     },
   ])("[positive] $title", ({ markdown, styledNodes }) => {
@@ -667,6 +895,24 @@ describe("toStyledNodes", () => {
             ],
           },
         ],
+      },
+    ]);
+  });
+
+  test("[positive] テーマがコードブロックに色を指定しないときテーマの既定の文字色を付ける", () => {
+    const themeWithoutCodeColor: MarkdownTheme = {
+      ...theme,
+      styles: { ...theme.styles, fencedCode: {} },
+    };
+    const nodes = parseMarkdown("~~~");
+
+    const result = toStyledNodes(themeWithoutCodeColor, nodes);
+
+    expect(result).toEqual([
+      {
+        style: { color: "foreground", backgroundColor: "background" },
+        children: [{ style: { dimColor: true }, children: ["~~~"] }],
+        codeLine: "first",
       },
     ]);
   });

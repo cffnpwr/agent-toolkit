@@ -79,6 +79,15 @@ describe("toMarkdownTheme", () => {
           settings: { foreground: "#000014" },
         },
         { scope: "meta.separator", settings: { foreground: "#000015" } },
+        {
+          scope: "fenced_code.block.language",
+          settings: { foreground: "#00001c" },
+        },
+        {
+          scope: "markup.fenced_code.block",
+          settings: { foreground: "#00001d" },
+        },
+        { scope: "markup.raw.block", settings: { foreground: "#00001e" } },
       ],
     };
 
@@ -118,6 +127,9 @@ describe("toMarkdownTheme", () => {
         listMarker: { color: "#000014" },
         thematicBreak: { color: "#000015" },
         paragraph: {},
+        fenceInfo: { color: "#00001C" },
+        fencedCode: { color: "#00001D" },
+        indentedCode: { color: "#00001E" },
       },
     });
   });
@@ -165,6 +177,9 @@ describe("toMarkdownTheme", () => {
         listMarker: {},
         thematicBreak: {},
         paragraph: { color: "#000016" },
+        fenceInfo: {},
+        fencedCode: {},
+        indentedCode: {},
       },
     });
   });
@@ -203,6 +218,10 @@ describe("toMarkdownTheme", () => {
         },
         { scope: "meta.link.reference", settings: { fontStyle: "underline" } },
         { scope: "meta.image.inline", settings: { fontStyle: "italic" } },
+        {
+          scope: "markup.fenced_code.block",
+          settings: { fontStyle: "italic" },
+        },
       ],
     };
 
@@ -236,6 +255,9 @@ describe("toMarkdownTheme", () => {
         listMarker: { color: "#00001A", italic: true },
         thematicBreak: { color: "#000017" },
         paragraph: { color: "#000018" },
+        fenceInfo: { color: "#000017", italic: true },
+        fencedCode: { color: "#000017", italic: true },
+        indentedCode: { color: "#000017" },
       },
     });
   });

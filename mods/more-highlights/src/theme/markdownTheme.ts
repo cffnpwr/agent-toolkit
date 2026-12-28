@@ -117,6 +117,9 @@ export const toMarkdownTheme = (
       listMarker: toStyle("listMarker"),
       thematicBreak: toStyle("thematicBreak"),
       paragraph: toStyle("paragraph"),
+      fenceInfo: toStyle("fenceInfo"),
+      fencedCode: toStyle("fencedCode"),
+      indentedCode: toStyle("indentedCode"),
     },
   };
 };

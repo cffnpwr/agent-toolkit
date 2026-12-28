@@ -15,6 +15,13 @@ const CONTAINER_TYPES: readonly TokenType[] = [
   "listUnordered",
 ];
 
+// 背景色を付けるノードの種類
+const BACKGROUND_TYPES: readonly TokenType[] = [
+  "codeText",
+  "codeFenced",
+  "codeIndented",
+];
+
 const HEADING_STYLE_NAMES: readonly StyleName[] = [
   "heading1",
   "heading2",
@@ -29,6 +36,9 @@ const STYLE_NAMES_BY_TYPE: Partial<Record<TokenType, StyleName>> = {
   emphasis: "emphasis",
   strikethrough: "strikethrough",
   codeText: "inlineCode",
+  codeFenced: "fencedCode",
+  codeFencedFenceInfo: "fenceInfo",
+  codeIndented: "indentedCode",
   characterEscape: "escape",
   characterReference: "escape",
   labelText: "linkText",
@@ -138,7 +148,7 @@ export const toNodeStyle = (
     ...(styleName !== undefined && theme.styles[styleName]),
     ...TYPEFACE_STYLES_BY_TYPE[node.type],
   };
-  if (node.type !== "codeText") {
+  if (!BACKGROUND_TYPES.includes(node.type)) {
     return style;
   }
 

@@ -81,4 +81,10 @@ export const SCOPE_NAMES_BY_STYLE = {
   ],
   thematicBreak: ["meta.separator.markdown"],
   paragraph: ["meta.paragraph.markdown"],
+  fenceInfo: [
+    "markup.fenced_code.block.markdown",
+    "fenced_code.block.language.markdown",
+  ],
+  fencedCode: ["markup.fenced_code.block.markdown"],
+  indentedCode: ["markup.raw.block.markdown"],
 } as const satisfies Record<string, readonly string[]>;

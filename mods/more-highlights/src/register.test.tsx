@@ -16,6 +16,7 @@ const THEME = JSON.stringify({
       settings: { foreground: "#000001", fontStyle: "bold" },
     },
     { scope: "markup.inline.raw", settings: { foreground: "#000002" } },
+    { scope: "markup.fenced_code.block", settings: { foreground: "#000003" } },
   ],
 });
 
@@ -46,64 +47,68 @@ describe("AssistantMessage", () => {
           children: [{ type: "Text", children: ["⏺ "] }],
         },
         {
-          type: "Text",
-          children: [
-            {
-              type: "Text",
-              props: { color: "#000001", weight: "bold" },
-              children: [
-                "#",
-                " ",
-                "a ",
-                {
-                  type: "Text",
-                  props: { weight: "bold" },
-                  children: [
-                    { type: "Text", props: { dimColor: true }, children: ["**"] },
-                    "b ",
-                    {
-                      type: "Text",
-                      props: { italic: true },
-                      children: [
-                        {
-                          type: "Text",
-                          props: { dimColor: true },
-                          children: ["*"],
-                        },
-                        "c",
-                        {
-                          type: "Text",
-                          props: { dimColor: true },
-                          children: ["*"],
-                        },
-                      ],
-                    },
-                    { type: "Text", props: { dimColor: true }, children: ["**"] },
-                  ],
-                },
-                " ",
-                {
-                  type: "Text",
-                  props: { strikethrough: true },
-                  children: [
-                    { type: "Text", props: { dimColor: true }, children: ["~"] },
-                    "d",
-                    { type: "Text", props: { dimColor: true }, children: ["~"] },
-                  ],
-                },
-                " ",
-                {
-                  type: "Text",
-                  props: { color: "#000002", backgroundColor: "#111111" },
-                  children: [
-                    { type: "Text", props: { dimColor: true }, children: ["`"] },
-                    "e",
-                    { type: "Text", props: { dimColor: true }, children: ["`"] },
-                  ],
-                },
-              ],
-            },
-          ],
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [
+              {
+                type: "Text",
+                props: { color: "#000001", weight: "bold" },
+                children: [
+                  "#",
+                  " ",
+                  "a ",
+                  {
+                    type: "Text",
+                    props: { weight: "bold" },
+                    children: [
+                      { type: "Text", props: { dimColor: true }, children: ["**"] },
+                      "b ",
+                      {
+                        type: "Text",
+                        props: { italic: true },
+                        children: [
+                          {
+                            type: "Text",
+                            props: { dimColor: true },
+                            children: ["*"],
+                          },
+                          "c",
+                          {
+                            type: "Text",
+                            props: { dimColor: true },
+                            children: ["*"],
+                          },
+                        ],
+                      },
+                      { type: "Text", props: { dimColor: true }, children: ["**"] },
+                    ],
+                  },
+                  " ",
+                  {
+                    type: "Text",
+                    props: { strikethrough: true },
+                    children: [
+                      { type: "Text", props: { dimColor: true }, children: ["~"] },
+                      "d",
+                      { type: "Text", props: { dimColor: true }, children: ["~"] },
+                    ],
+                  },
+                  " ",
+                  {
+                    type: "Text",
+                    props: { color: "#000002", backgroundColor: "#111111" },
+                    children: [
+                      { type: "Text", props: { dimColor: true }, children: ["`"] },
+                      "e",
+                      { type: "Text", props: { dimColor: true }, children: ["`"] },
+                    ],
+                  },
+                ],
+              },
+            ],
+          }],
         },
       ],
       part: { plugin: PLUGIN_NAME },
@@ -137,13 +142,296 @@ describe("AssistantMessage", () => {
           children: [{ type: "Text", children: ["  "] }],
         },
         {
-          type: "Text",
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
           children: [
-            "a",
             {
               type: "Text",
-              props: { dimColor: true },
-              children: [" · summary"],
+              children: [
+                "a",
+                {
+                  type: "Text",
+                  props: { dimColor: true },
+                  children: [" · summary"],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] 端末で引用の中のコードブロックを描画すると引用の記号をコードの行の背景色の左に描画する", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: "a\n> ```js\n>\n> ```\nb", isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row" },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [
+            { type: "Text", children: ["a"] },
+            {
+              type: "Box",
+              props: { flexDirection: "row" },
+              children: [
+                { type: "Box", props: { flexShrink: 0, width: 2 } },
+                {
+                  type: "Box",
+                  props: { flexDirection: "column" },
+                  children: [
+                    {
+                      type: "Box",
+                      props: { flexDirection: "column" },
+                      children: [
+                        {
+                          type: "Box",
+                          props: { position: "absolute", top: 0, left: -2 },
+                          children: [
+                            {
+                              type: "Text",
+                              children: [
+                                {
+                                  type: "Text",
+                                  props: { dimColor: true },
+                                  children: [">"],
+                                },
+                                " ",
+                              ],
+                            },
+                          ],
+                        },
+                        {
+                          type: "Box",
+                          props: {
+                            backgroundColor: "#111111",
+                            paddingRight: 1,
+                          },
+                          children: [
+                            {
+                              type: "Text",
+                              props: {
+                                color: "#000003",
+                                backgroundColor: "#111111",
+                              },
+                              children: [
+                                {
+                                  type: "Text",
+                                  props: { dimColor: true },
+                                  children: ["```"],
+                                },
+                                {
+                                  type: "Text",
+                                  props: { color: "#000003" },
+                                  children: ["js"],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    {
+                      type: "Box",
+                      props: { flexDirection: "column" },
+                      children: [
+                        {
+                          type: "Box",
+                          props: { position: "absolute", top: 0, left: -2 },
+                          children: [
+                            {
+                              type: "Text",
+                              children: [
+                                {
+                                  type: "Text",
+                                  props: { dimColor: true },
+                                  children: [">"],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                        {
+                          type: "Box",
+                          props: {
+                            backgroundColor: "#111111",
+                            paddingRight: 1,
+                          },
+                          children: [
+                            {
+                              type: "Text",
+                              props: {
+                                color: "#000003",
+                                backgroundColor: "#111111",
+                              },
+                              children: [" "],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    {
+                      type: "Box",
+                      props: { flexDirection: "column" },
+                      children: [
+                        {
+                          type: "Box",
+                          props: { position: "absolute", top: 0, left: -2 },
+                          children: [
+                            {
+                              type: "Text",
+                              children: [
+                                {
+                                  type: "Text",
+                                  props: { dimColor: true },
+                                  children: [">"],
+                                },
+                                " ",
+                              ],
+                            },
+                          ],
+                        },
+                        {
+                          type: "Box",
+                          props: {
+                            backgroundColor: "#111111",
+                            paddingRight: 1,
+                          },
+                          children: [
+                            {
+                              type: "Text",
+                              props: {
+                                color: "#000003",
+                                backgroundColor: "#111111",
+                              },
+                              children: [
+                                {
+                                  type: "Text",
+                                  props: { dimColor: true },
+                                  children: ["```"],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            { type: "Text", children: ["b"] },
+          ],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] 端末でコードブロックで終わる要約ブロックを描画すると要約の印をコードの行の次の行に描画する", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: "```", isFirstOfReply: false, isSummary: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row" },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["  "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [
+            {
+              type: "Box",
+              props: { flexDirection: "row" },
+              children: [
+                { type: "Box", props: { flexShrink: 0, width: 0 } },
+                {
+                  type: "Box",
+                  props: { flexDirection: "column" },
+                  children: [
+                    {
+                      type: "Box",
+                      props: { flexDirection: "column" },
+                      children: [
+                        {
+                          type: "Box",
+                          props: {
+                            backgroundColor: "#111111",
+                            paddingRight: 1,
+                          },
+                          children: [
+                            {
+                              type: "Text",
+                              props: {
+                                color: "#000003",
+                                backgroundColor: "#111111",
+                              },
+                              children: [
+                                {
+                                  type: "Text",
+                                  props: { dimColor: true },
+                                  children: ["```"],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "Text",
+              children: [
+                {
+                  type: "Text",
+                  props: { dimColor: true },
+                  children: [" · summary"],
+                },
+              ],
             },
           ],
         },
@@ -237,7 +525,11 @@ describe("AssistantMessage", () => {
           props: { flexShrink: 0 },
           children: [{ type: "Text", children: ["⏺ "] }],
         },
-        { type: "Text", children: [text] },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{ type: "Text", children: [text] }],
+        },
       ],
       part: { plugin: PLUGIN_NAME },
     });

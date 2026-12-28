@@ -1,12 +1,19 @@
-import type { ElementTable, RenderElement, RenderNode } from "claude-code";
+import type { RenderElement } from "claude-code";
 
+import type { Elements } from "./block.tsx";
+import type { StyledBlock } from "./styledBlock.ts";
 import type { StyledNode } from "./styledNode.ts";
+
+import { renderBlock } from "./block.tsx";
 
 const FIRST_BLOCK_PREFIX = "⏺ ";
 const FOLLOWING_BLOCK_PREFIX = "  ";
 const SUMMARY_MARK = " · summary";
 
-type Elements = Pick<ElementTable<"terminal">, "Box" | "Text">;
+const SUMMARY_NODE: StyledNode = {
+  style: { dimColor: true },
+  children: [SUMMARY_MARK],
+};
 
 type AssistantMessage = {
   text: string;
@@ -18,16 +25,19 @@ const toPrefix = (isFirstOfReply: boolean): string => {
   return isFirstOfReply ? FIRST_BLOCK_PREFIX : FOLLOWING_BLOCK_PREFIX;
 };
 
-const renderNode = (Text: Elements["Text"], node: StyledNode): RenderNode => {
-  if (typeof node === "string") {
-    return node;
+const toSummarizedBlocks = (
+  blocks: readonly StyledBlock[],
+): readonly StyledBlock[] => {
+  const lastBlock = blocks.at(-1);
+  // コードの行は背景色を持つため、要約の印を別の行に表示
+  if (lastBlock?.type !== "text") {
+    return [...blocks, { type: "text", nodes: [SUMMARY_NODE] }];
   }
 
-  return (
-    <Text {...node.style}>
-      {node.children.map((child) => renderNode(Text, child))}
-    </Text>
-  );
+  return [
+    ...blocks.slice(0, -1),
+    { type: "text", nodes: [...lastBlock.nodes, SUMMARY_NODE] },
+  ];
 };
 
 export const countDrawnCharacters = (message: AssistantMessage): number => {
@@ -41,17 +51,21 @@ export const countDrawnCharacters = (message: AssistantMessage): number => {
 };
 
 export const renderAssistantMessage = (
-  { Box, Text }: Elements,
+  elements: Elements,
   { isFirstOfReply, isSummary }: AssistantMessage,
-  nodes: readonly StyledNode[],
-): RenderElement => (
-  <Box flexDirection="row">
-    <Box flexShrink={0}>
-      <Text>{toPrefix(isFirstOfReply)}</Text>
+  blocks: readonly StyledBlock[],
+): RenderElement => {
+  const { Box, Text } = elements;
+  const drawnBlocks = isSummary ? toSummarizedBlocks(blocks) : blocks;
+
+  return (
+    <Box flexDirection="row">
+      <Box flexShrink={0}>
+        <Text>{toPrefix(isFirstOfReply)}</Text>
+      </Box>
+      <Box flexDirection="column" flexGrow={1}>
+        {drawnBlocks.map((block) => renderBlock(elements, block))}
+      </Box>
     </Box>
-    <Text>
-      {nodes.map((node) => renderNode(Text, node))}
-      {isSummary && <Text dimColor>{SUMMARY_MARK}</Text>}
-    </Text>
-  </Box>
-);
+  );
+};
