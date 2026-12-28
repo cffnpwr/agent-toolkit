@@ -5,6 +5,7 @@ import { ValiError } from "valibot";
 import {
   parseLanguageIndex,
   toIdsWithEmbeddedLanguages,
+  toLanguageColor,
   toLanguageId,
 } from "./languageIndex.ts";
 
@@ -19,6 +20,12 @@ type LanguageIdCase = {
   expected: string | undefined;
 };
 
+type LanguageColorCase = {
+  title: string;
+  languageName: string;
+  expected: string | undefined;
+};
+
 const INDEX = parseLanguageIndex({
   languages: {
     css: [],
@@ -28,13 +35,15 @@ const INDEX = parseLanguageIndex({
     text: [],
   },
   aliases: { js: "javascript", md: "markdown" },
+  colors: { javascript: "#000001", markdown: "#000002" },
 });
 
 describe("parseLanguageIndex", () => {
-  test("[positive] 索引が言語と別名と他の項目を持つとき言語と別名だけを返す", () => {
+  test("[positive] 索引が言語と別名と言語色と他の項目を持つとき言語と別名と言語色だけを返す", () => {
     const index = {
       languages: { html: ["css"], css: [] },
       aliases: { htm: "html" },
+      colors: { html: "#000001" },
       themes: { day: "light" },
     };
 
@@ -43,25 +52,34 @@ describe("parseLanguageIndex", () => {
     expect(result).toEqual({
       embeddedLanguageIds: new Map([["html", ["css"]], ["css", []]]),
       aliases: new Map([["htm", "html"]]),
+      colors: new Map([["html", "#000001"]]),
     });
   });
 
   test.each<InvalidIndexCase>([
     {
       title: "索引に言語がないとき検証のエラーになる",
-      index: { aliases: {} },
+      index: { aliases: {}, colors: {} },
     },
     {
       title: "索引に別名がないとき検証のエラーになる",
-      index: { languages: {} },
+      index: { languages: {}, colors: {} },
     },
     {
       title: "埋め込み言語が文字列の配列でないとき検証のエラーになる",
-      index: { languages: { html: "css" }, aliases: {} },
+      index: { languages: { html: "css" }, aliases: {}, colors: {} },
     },
     {
       title: "別名の言語が文字列でないとき検証のエラーになる",
-      index: { languages: {}, aliases: { htm: ["html"] } },
+      index: { languages: {}, aliases: { htm: ["html"] }, colors: {} },
+    },
+    {
+      title: "索引に言語色がないとき検証のエラーになる",
+      index: { languages: {}, aliases: {} },
+    },
+    {
+      title: "言語色が文字列でないとき検証のエラーになる",
+      index: { languages: {}, aliases: {}, colors: { html: 1 } },
     },
   ])("[negative] $title", ({ index }) => {
     const parse = (): unknown => parseLanguageIndex(index);
@@ -104,6 +122,35 @@ describe("toLanguageId", () => {
     },
   ])("[positive] $title", ({ languageName, expected }) => {
     const result = toLanguageId(INDEX, languageName);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("toLanguageColor", () => {
+  test.each<LanguageColorCase>([
+    {
+      title: "言語名が色のある言語のIDのときその言語の色を返す",
+      languageName: "markdown",
+      expected: "#000002",
+    },
+    {
+      title: "言語名が色のある言語の大文字を含む別名のときその言語の色を返す",
+      languageName: "JS",
+      expected: "#000001",
+    },
+    {
+      title: "言語名が色のない言語のIDのときundefinedを返す",
+      languageName: "html",
+      expected: undefined,
+    },
+    {
+      title: "言語名が索引にないときundefinedを返す",
+      languageName: "unknown",
+      expected: undefined,
+    },
+  ])("[positive] $title", ({ languageName, expected }) => {
+    const result = toLanguageColor(INDEX, languageName);
 
     expect(result).toBe(expected);
   });

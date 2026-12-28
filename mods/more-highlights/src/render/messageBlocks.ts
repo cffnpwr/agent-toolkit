@@ -1,4 +1,4 @@
-import type { HighlightCode } from "../highlight/codeHighlighter.ts";
+import type { Highlight } from "../highlight/codeHighlighter.ts";
 import type { MarkdownTheme } from "../theme/markdownTheme.ts";
 
 import type { StyledBlock } from "./styledBlock.ts";
@@ -11,9 +11,7 @@ import { toStyledNodes } from "./styledNode.ts";
 
 const PARSED_TEXT_LIMIT = 64;
 
-type LoadHighlight = (
-  languageNames: readonly string[],
-) => Promise<HighlightCode>;
+type LoadHighlight = (languageNames: readonly string[]) => Promise<Highlight>;
 
 const parseMarkdownOnce = memoize(parseMarkdown, PARSED_TEXT_LIMIT);
 
@@ -23,7 +21,7 @@ export const toMessageBlocks = async (
   text: string,
 ): Promise<readonly StyledBlock[]> => {
   const nodes = parseMarkdownOnce(text);
-  const highlightCode = await loadHighlight(toFenceLanguageNames(nodes));
+  const highlight = await loadHighlight(toFenceLanguageNames(nodes));
 
-  return toStyledBlocks(toStyledNodes(theme, nodes, highlightCode));
+  return toStyledBlocks(toStyledNodes(theme, nodes, highlight));
 };

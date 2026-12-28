@@ -1,8 +1,13 @@
 import type { LanguageRegistration, ThemeRegistration } from "shiki";
 import type { Rolldown } from "tsdown";
 
+import * as linguistLanguages from "linguist-languages";
 import { bundledLanguagesInfo } from "shiki/langs";
 import { bundledThemesInfo } from "shiki/themes";
+
+import type { LinguistLanguage } from "./languageColors.ts";
+
+import { toLanguageColors } from "./languageColors.ts";
 
 type LoadedLanguage = {
   id: string;
@@ -24,6 +29,7 @@ type DataFile = {
 export const toDataFiles = (
   languages: readonly LoadedLanguage[],
   themes: readonly LoadedTheme[],
+  linguistLanguages: readonly LinguistLanguage[],
 ): DataFile[] => {
   // 埋め込み言語は複数の言語から重複して参照されるため`name`で1件にまとめる
   const grammars = new Map(
@@ -35,6 +41,9 @@ export const toDataFiles = (
     ({ id, aliases }) => aliases.map((alias): [string, string] => [alias, id]),
   );
   const aliases = new Map(aliasEntries);
+  const aliasesById = new Map(
+    languages.map((language) => [language.id, language.aliases]),
+  );
   const toEmbeddedLanguageIds = (
     { embeddedLangs = [], embeddedLangsLazy = [] }: LanguageRegistration,
   ): string[] => {
@@ -52,6 +61,15 @@ export const toDataFiles = (
       }),
     ),
     aliases: Object.fromEntries(aliasEntries),
+    colors: toLanguageColors(
+      grammars.values().toArray().map((registration) => ({
+        id: registration.name,
+        aliases: aliasesById.get(registration.name) ?? [],
+        displayName: registration.displayName,
+        scopeName: registration.scopeName,
+      })),
+      linguistLanguages,
+    ),
     themes: Object.fromEntries(themes.map((theme) => [theme.id, theme.type])),
   };
 
@@ -86,7 +104,13 @@ export const shikiData = (): Rolldown.Plugin => ({
       })),
     );
 
-    for (const file of toDataFiles(languages, themes)) {
+    const files = toDataFiles(
+      languages,
+      themes,
+      Object.values(linguistLanguages),
+    );
+
+    for (const file of files) {
       this.emitFile({ type: "asset", ...file });
     }
   },

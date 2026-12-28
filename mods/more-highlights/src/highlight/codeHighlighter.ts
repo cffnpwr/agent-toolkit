@@ -17,6 +17,7 @@ import { toTypefaceStyle } from "../theme/markdownTheme.ts";
 import {
   parseLanguageIndex,
   toIdsWithEmbeddedLanguages,
+  toLanguageColor,
   toLanguageId,
 } from "./languageIndex.ts";
 
@@ -42,11 +43,16 @@ export type HighlightCode = (
   code: string,
 ) => TokenLines | undefined;
 
+export type Highlight = {
+  highlightCode: HighlightCode;
+  toLanguageColor: (languageName: string) => string | undefined;
+};
+
 export type PrepareHighlight = (
   readDataFile: ReadDataFile,
   theme: Theme,
   languageNames: readonly string[],
-) => Promise<HighlightCode>;
+) => Promise<Highlight>;
 
 const toCodeToken = (
   { content, color, fontStyle = 0 }: ThemedToken,
@@ -80,7 +86,10 @@ export const createCodeHighlighter = (): PrepareHighlight => {
 
   return async (readDataFile, theme, languageNames) => {
     if (languageNames.length === 0) {
-      return () => undefined;
+      return {
+        highlightCode: () => undefined,
+        toLanguageColor: () => undefined,
+      };
     }
 
     languageIndex ??= readDataFile(INDEX_FILE_NAME).then((index) => {
@@ -107,7 +116,7 @@ export const createCodeHighlighter = (): PrepareHighlight => {
       highlighter.loadThemeSync({ ...theme.registration, name: theme.id });
     }
 
-    return (languageName, code) => {
+    const highlightCode: HighlightCode = (languageName, code) => {
       const languageId = toLanguageId(index, languageName);
       if (languageId === undefined) {
         return undefined;
@@ -122,6 +131,11 @@ export const createCodeHighlighter = (): PrepareHighlight => {
       tokenizers.set(tokenizerKey, tokenize);
 
       return tokenize(code);
+    };
+
+    return {
+      highlightCode,
+      toLanguageColor: (languageName) => toLanguageColor(index, languageName),
     };
   };
 };

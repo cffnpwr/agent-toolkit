@@ -28,7 +28,11 @@ const THEME = JSON.stringify({
   ],
 });
 
-const INDEX = JSON.stringify({ languages: { fixture: [] }, aliases: {} });
+const INDEX = JSON.stringify({
+  languages: { fixture: [] },
+  aliases: {},
+  colors: { fixture: "#000007" },
+});
 
 const GRAMMAR = JSON.stringify({
   name: "fixture",
@@ -865,7 +869,7 @@ describe("AssistantMessage", () => {
     });
   });
 
-  test("[positive] 端末で言語名のあるコードブロックを描画するとコードをテーマの配色でハイライトして描画する", async ($, on) => {
+  test("[positive] 端末で言語名のあるコードブロックを描画すると言語名を言語色で、コードをテーマの配色で描画する", async ($, on) => {
     on("ui.render", ($, e) => {
       const { Text } = $.ui.resolve(e);
 
@@ -925,7 +929,7 @@ describe("AssistantMessage", () => {
                           },
                           {
                             type: "Text",
-                            props: { color: "#000003" },
+                            props: { color: "#000007" },
                             children: ["Fixture"],
                           },
                         ],

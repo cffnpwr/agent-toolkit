@@ -1,6 +1,9 @@
 import type { TokenType } from "micromark-util-types";
 
-import type { HighlightCode } from "../highlight/codeHighlighter.ts";
+import type {
+  Highlight,
+  HighlightCode,
+} from "../highlight/codeHighlighter.ts";
 import type { MdNode } from "../markdown/parse.ts";
 import type { MarkdownTheme } from "../theme/markdownTheme.ts";
 
@@ -98,9 +101,20 @@ const toHighlightedLines = (
   });
 };
 
+const toLanguageNameStyle = (
+  { toLanguageColor }: Highlight,
+  node: MdNode,
+): NodeStyle => {
+  const color = node.type === "codeFencedFenceInfo"
+    ? toLanguageColor(toRaw(node))
+    : undefined;
+
+  return color === undefined ? {} : { color };
+};
+
 const toStyledNode = (
   theme: MarkdownTheme,
-  highlightCode: HighlightCode,
+  highlight: Highlight,
   node: MdNode,
   ancestorTypes: readonly TokenType[],
 ): StyledNode[] => {
@@ -112,15 +126,22 @@ const toStyledNode = (
   const toStyledChildren = (children: readonly MdNode[]): StyledNode[] => {
     return children.flatMap(
       (child) => {
-        return toStyledNode(theme, highlightCode, child, childAncestorTypes);
+        return toStyledNode(theme, highlight, child, childAncestorTypes);
       },
     );
   };
-  const style = toNodeStyle(theme, node, ancestorTypes);
+  const style = {
+    ...toNodeStyle(theme, node, ancestorTypes),
+    ...toLanguageNameStyle(highlight, node),
+  };
   if (CODE_BLOCK_TYPES.includes(node.type)) {
     // 引用の記号と字下げに背景色を付けないため、行ごとに内容だけをまとめる
     const lines = toCodeLines(node.children);
-    const highlightedLines = toHighlightedLines(highlightCode, node, lines);
+    const highlightedLines = toHighlightedLines(
+      highlight.highlightCode,
+      node,
+      lines,
+    );
 
     return lines.flatMap(
       ({ prefix, code, lineEnding }, index) => [
@@ -143,7 +164,7 @@ const toStyledNode = (
 export const toStyledNodes = (
   theme: MarkdownTheme,
   nodes: readonly MdNode[],
-  highlightCode: HighlightCode,
+  highlight: Highlight,
 ): StyledNode[] => {
-  return nodes.flatMap((node) => toStyledNode(theme, highlightCode, node, []));
+  return nodes.flatMap((node) => toStyledNode(theme, highlight, node, []));
 };

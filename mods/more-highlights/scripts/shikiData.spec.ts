@@ -2,7 +2,13 @@ import { describe, expect, test } from "bun:test";
 
 import { toDataFiles } from "./shikiData.ts";
 
-const CSS = { name: "css", scopeName: "source.css", patterns: [], repository: {} };
+const CSS = {
+  name: "css",
+  displayName: "Style Sheets",
+  scopeName: "source.css",
+  patterns: [],
+  repository: {},
+};
 const HTML = {
   name: "html",
   scopeName: "text.html.basic",
@@ -20,9 +26,14 @@ const MARKDOWN = {
 };
 const DAY = { name: "day", type: "light" as const, colors: {}, tokenColors: [] };
 const NIGHT = { name: "night", type: "dark" as const, colors: {}, tokenColors: [] };
+const LINGUIST_LANGUAGES = [
+  { name: "Style Sheets", tmScope: "source.styles", color: "#000001" },
+  { name: "Htm", tmScope: "source.htm", color: "#000002" },
+  { name: "Text", tmScope: "text.html.markdown", color: "#000003" },
+];
 
 describe("toDataFiles", () => {
-  test("[positive] 埋め込み言語が複数の言語に含まれるとき言語定義を1件にまとめて出力する", () => {
+  test("[positive] 埋め込み言語が複数の言語に含まれるとき言語定義を1件にまとめ、言語色を索引に出力する", () => {
     const languages = [
       { id: "html", aliases: ["htm"], registrations: [CSS, HTML] },
       { id: "css", aliases: [], registrations: [CSS] },
@@ -32,7 +43,7 @@ describe("toDataFiles", () => {
       { id: "night", type: "dark" as const, registration: NIGHT },
     ];
 
-    const files = toDataFiles(languages, themes);
+    const files = toDataFiles(languages, themes, LINGUIST_LANGUAGES);
 
     expect(files).toEqual([
       { fileName: "langs/css.json", source: JSON.stringify(CSS) },
@@ -44,6 +55,7 @@ describe("toDataFiles", () => {
         source: JSON.stringify({
           languages: { css: [], html: ["css"] },
           aliases: { htm: "html" },
+          colors: { css: "#000001", html: "#000002" },
           themes: { day: "light", night: "dark" },
         }),
       },
@@ -56,7 +68,7 @@ describe("toDataFiles", () => {
       { id: "markdown", aliases: [], registrations: [MARKDOWN] },
     ];
 
-    const files = toDataFiles(languages, []);
+    const files = toDataFiles(languages, [], LINGUIST_LANGUAGES);
 
     expect(files).toEqual([
       { fileName: "langs/css.json", source: JSON.stringify(CSS) },
@@ -67,6 +79,7 @@ describe("toDataFiles", () => {
         source: JSON.stringify({
           languages: { css: [], html: ["css"], markdown: ["html", "css"] },
           aliases: { htm: "html" },
+          colors: { css: "#000001", html: "#000002", markdown: "#000003" },
           themes: {},
         }),
       },

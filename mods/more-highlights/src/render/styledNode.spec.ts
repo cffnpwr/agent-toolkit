@@ -1,6 +1,9 @@
 import { describe, expect, mock, test } from "bun:test";
 
-import type { HighlightCode } from "../highlight/codeHighlighter.ts";
+import type {
+  Highlight,
+  HighlightCode,
+} from "../highlight/codeHighlighter.ts";
 import type { MarkdownTheme } from "../theme/markdownTheme.ts";
 
 import type { StyledNode } from "./styledNode.ts";
@@ -47,6 +50,11 @@ const theme: MarkdownTheme = {
     fencedCode: { color: "fencedCode" },
     indentedCode: { color: "indentedCode" },
   },
+};
+
+const NO_HIGHLIGHT: Highlight = {
+  highlightCode: () => undefined,
+  toLanguageColor: () => undefined,
 };
 
 describe("toStyledNodes", () => {
@@ -869,7 +877,7 @@ describe("toStyledNodes", () => {
   ])("[positive] $title", ({ markdown, styledNodes }) => {
     const nodes = parseMarkdown(markdown);
 
-    const result = toStyledNodes(theme, nodes, () => undefined);
+    const result = toStyledNodes(theme, nodes, NO_HIGHLIGHT);
 
     expect(result).toEqual(styledNodes);
   });
@@ -884,7 +892,7 @@ describe("toStyledNodes", () => {
     const result = toStyledNodes(
       themeWithoutInlineCodeColor,
       nodes,
-      () => undefined,
+      NO_HIGHLIGHT,
     );
 
     expect(result).toEqual([
@@ -911,7 +919,7 @@ describe("toStyledNodes", () => {
     };
     const nodes = parseMarkdown("~~~");
 
-    const result = toStyledNodes(themeWithoutCodeColor, nodes, () => undefined);
+    const result = toStyledNodes(themeWithoutCodeColor, nodes, NO_HIGHLIGHT);
 
     expect(result).toEqual([
       {
@@ -933,7 +941,10 @@ describe("toStyledNodes", () => {
     ]);
     const nodes = parseMarkdown("```js\na b\n\nc\n```");
 
-    const result = toStyledNodes(theme, nodes, highlightCode);
+    const result = toStyledNodes(theme, nodes, {
+      ...NO_HIGHLIGHT,
+      highlightCode,
+    });
 
     expect(result).toEqual([
       {
@@ -977,6 +988,48 @@ describe("toStyledNodes", () => {
     expect(highlightCode.mock.calls).toEqual([["js", "a b\n\nc"]]);
   });
 
+  test("[positive] フェンスの言語名に言語色があるとき言語名の色だけを言語色に置き換える", () => {
+    const themeWithItalicFenceInfo: MarkdownTheme = {
+      ...theme,
+      styles: {
+        ...theme.styles,
+        fenceInfo: { color: "fenceInfo", italic: true },
+      },
+    };
+    const toLanguageColor = mock<Highlight["toLanguageColor"]>(
+      () => "languageColor",
+    );
+    const nodes = parseMarkdown("```Js meta\n```");
+
+    const result = toStyledNodes(themeWithItalicFenceInfo, nodes, {
+      ...NO_HIGHLIGHT,
+      toLanguageColor,
+    });
+
+    expect(result).toEqual([
+      {
+        style: { color: "fencedCode", backgroundColor: "background" },
+        children: [
+          { style: { dimColor: true }, children: ["```"] },
+          {
+            style: { color: "languageColor", italic: true },
+            children: ["Js"],
+          },
+          " ",
+          "meta",
+        ],
+        codeLine: "first",
+      },
+      "\n",
+      {
+        style: { color: "fencedCode", backgroundColor: "background" },
+        children: [{ style: { dimColor: true }, children: ["```"] }],
+        codeLine: "following",
+      },
+    ]);
+    expect(toLanguageColor.mock.calls).toEqual([["Js"]]);
+  });
+
   test("[positive] 引用の中のフェンスのコードブロックのとき引用の記号を除いたコードをハイライトする", () => {
     const highlightCode = mock<HighlightCode>(() => [
       [{ content: "a", style: { color: "first" } }],
@@ -984,7 +1037,10 @@ describe("toStyledNodes", () => {
     ]);
     const nodes = parseMarkdown("> ```js\n> a\n> b");
 
-    const result = toStyledNodes(theme, nodes, highlightCode);
+    const result = toStyledNodes(theme, nodes, {
+      ...NO_HIGHLIGHT,
+      highlightCode,
+    });
 
     expect(result).toEqual([{
       style: { color: "quote" },
@@ -1035,7 +1091,10 @@ describe("toStyledNodes", () => {
     ]);
     const nodes = parseMarkdown("```\na\n```\n\n    b");
 
-    const result = toStyledNodes(theme, nodes, highlightCode);
+    const result = toStyledNodes(theme, nodes, {
+      ...NO_HIGHLIGHT,
+      highlightCode,
+    });
 
     expect(result).toEqual([
       {

@@ -5,6 +5,7 @@ import { createCodeHighlighter } from "./codeHighlighter.ts";
 const INDEX = JSON.stringify({
   languages: { fixture: [], outer: ["fixture"], recursive: [] },
   aliases: { fx: "fixture" },
+  colors: { fixture: "#000007" },
 });
 const FIXTURE_GRAMMAR = JSON.stringify({
   name: "fixture",
@@ -71,7 +72,7 @@ describe("createCodeHighlighter", () => {
     const readDataFile = mock(readFixture);
     const prepareHighlight = createCodeHighlighter();
 
-    const highlightCode = await prepareHighlight(
+    const { highlightCode } = await prepareHighlight(
       readDataFile,
       DARK_THEME,
       ["fixture"],
@@ -99,7 +100,7 @@ describe("createCodeHighlighter", () => {
     const readDataFile = mock(readFixture);
     const prepareHighlight = createCodeHighlighter();
 
-    const highlightCode = await prepareHighlight(
+    const { highlightCode } = await prepareHighlight(
       readDataFile,
       DARK_THEME,
       ["FX"],
@@ -119,7 +120,7 @@ describe("createCodeHighlighter", () => {
     const readDataFile = mock(readFixture);
     const prepareHighlight = createCodeHighlighter();
 
-    const highlightCode = await prepareHighlight(
+    const { highlightCode } = await prepareHighlight(
       readDataFile,
       DARK_THEME,
       ["outer"],
@@ -144,7 +145,7 @@ describe("createCodeHighlighter", () => {
     const readDataFile = mock(readFixture);
     const prepareHighlight = createCodeHighlighter();
 
-    const highlightCode = await prepareHighlight(
+    const { highlightCode } = await prepareHighlight(
       readDataFile,
       DARK_THEME,
       ["recursive"],
@@ -164,7 +165,7 @@ describe("createCodeHighlighter", () => {
     const prepareHighlight = createCodeHighlighter();
     await prepareHighlight(readDataFile, DARK_THEME, ["fixture"]);
 
-    const highlightCode = await prepareHighlight(
+    const { highlightCode } = await prepareHighlight(
       readDataFile,
       DARK_THEME,
       ["fixture", "outer"],
@@ -185,7 +186,7 @@ describe("createCodeHighlighter", () => {
     const readDataFile = mock(readFixture);
     const prepareHighlight = createCodeHighlighter();
 
-    const highlightCode = await prepareHighlight(
+    const { highlightCode } = await prepareHighlight(
       readDataFile,
       DARK_THEME,
       ["fixture", "outer"],
@@ -205,12 +206,12 @@ describe("createCodeHighlighter", () => {
     const readDataFile = mock(readFixture);
     const prepareHighlight = createCodeHighlighter();
 
-    const highlightDarkCode = await prepareHighlight(
+    const { highlightCode: highlightDarkCode } = await prepareHighlight(
       readDataFile,
       DARK_THEME,
       ["fixture"],
     );
-    const highlightLightCode = await prepareHighlight(
+    const { highlightCode: highlightLightCode } = await prepareHighlight(
       readDataFile,
       LIGHT_THEME,
       ["fixture"],
@@ -232,11 +233,26 @@ describe("createCodeHighlighter", () => {
     ]);
   });
 
+  test("[positive] 言語名が色のある言語の別名と色のない言語のIDのとき色のある言語の言語色だけを返す", async () => {
+    const prepareHighlight = createCodeHighlighter();
+
+    const { toLanguageColor } = await prepareHighlight(
+      readFixture,
+      DARK_THEME,
+      ["FX", "outer"],
+    );
+    const fixtureColor = toLanguageColor("FX");
+    const outerColor = toLanguageColor("outer");
+
+    expect(fixtureColor).toBe("#000007");
+    expect(outerColor).toBeUndefined();
+  });
+
   test("[positive] 言語名が索引にないとき文法を読み込まずundefinedを返す", async () => {
     const readDataFile = mock(readFixture);
     const prepareHighlight = createCodeHighlighter();
 
-    const highlightCode = await prepareHighlight(
+    const { highlightCode } = await prepareHighlight(
       readDataFile,
       DARK_THEME,
       ["unknown"],
@@ -251,7 +267,11 @@ describe("createCodeHighlighter", () => {
     const readDataFile = mock(readFixture);
     const prepareHighlight = createCodeHighlighter();
 
-    const highlightCode = await prepareHighlight(readDataFile, DARK_THEME, []);
+    const { highlightCode } = await prepareHighlight(
+      readDataFile,
+      DARK_THEME,
+      [],
+    );
     const result = highlightCode("fixture", "key");
 
     expect(result).toBeUndefined();
