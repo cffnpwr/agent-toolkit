@@ -10,4 +10,4 @@ jobs:
   github-actions-lint:
     permissions:
       contents: read
-    uses: cffnpwr/actions/.github/workflows/github-actions-lint.yaml@b2dc8a2ff53359f26d541cc1da760dd131ac4fd3 # main
+    uses: cffnpwr/actions/.github/workflows/github-actions-lint.yaml@917558e02ab388b524fad8550c4b08eccec2d5b4 # main
