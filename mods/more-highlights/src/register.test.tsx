@@ -1,4 +1,11 @@
-import type { ConfigRow } from "claude-code";
+import type {
+  ConfigRow,
+  PromptChangeInput,
+  PromptChangeResult,
+  PromptEditInput,
+  PromptEditResult,
+  PromptPaintArgs,
+} from "claude-code";
 
 import { describe, expect, test } from "claude-code/testing";
 
@@ -49,6 +56,9 @@ const LIGHT_THEME = JSON.stringify({
   ],
 });
 
+// 期限までに解析が終わらないように、解析に上限の10倍以上の時間がかかる長さに設定
+const LONG_DRAFT = "**a** `b`\n\n".repeat(100_000);
+
 const toConfigRows = (theme: string): ConfigRow[] => [
   {
     key: "verbose",
@@ -76,6 +86,25 @@ const toConfigRows = (theme: string): ConfigRow[] => [
     isLocked: false,
   },
 ];
+
+type DraftEvents = {
+  edit: (input: PromptEditInput) => Promise<PromptEditResult>;
+  change: (input: PromptChangeInput) => Promise<PromptChangeResult>;
+};
+
+// `claude-code/testing`の型定義に`prompt.edit`と`prompt.change`の呼び出しがないため、型を追加
+const toDraftEvents = <Prompt extends object>(prompt: Prompt): DraftEvents => {
+  return prompt as Prompt & DraftEvents;
+};
+
+const toEditInput = (inputText: string): PromptEditInput => ({
+  origin: { kind: "composer" },
+  text: "",
+  cursor: 0,
+  start: 0,
+  end: 0,
+  inputText,
+});
 
 describe("AssistantMessage", () => {
   test("[positive] 端末で返信の最初のブロックを描画すると先頭の記号とテーマの配色で描画する", async ($, on) => {
@@ -1361,5 +1390,286 @@ describe("UserMessage", () => {
       part: { plugin: "test" },
     });
     await ui.unmount();
+  });
+});
+
+describe("prompt.edit", () => {
+  test("[positive] Markdown記法と言語名のあるコードブロックを含む下書きを編集するとエンジンの装飾の後にテーマの配色の装飾を返す", async ($, on) => {
+    const paints: PromptPaintArgs[] = [];
+    const text = "# a\n\n`b` **c**\n\n```fixture\nkey x\n```";
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("fs.read", { path: INDEX_PATH }, () => ({ value: INDEX }));
+    on("fs.read", { path: GRAMMAR_PATH }, () => ({ value: GRAMMAR }));
+    on("prompt.paint", (_$, e) => {
+      paints.push(e);
+
+      return { value: { isPainted: true, text, cursor: text.length } };
+    });
+    on("prompt.edit", (_$, e) => ({
+      text: e.inputText,
+      cursor: e.inputText.length,
+      decorations: [{ start: 0, end: 1, underline: true }],
+    }));
+
+    const result = await toDraftEvents($.prompt).edit(toEditInput(text));
+
+    expect(result).toEqual({
+      text,
+      cursor: text.length,
+      decorations: [
+        { start: 0, end: 1, underline: true },
+        { start: 0, end: 3, color: "#000001", bold: true },
+        {
+          start: 5,
+          end: 8,
+          color: "#000002",
+          backgroundColor: "#111111",
+        },
+        { start: 5, end: 6, dimColor: true },
+        { start: 7, end: 8, dimColor: true },
+        { start: 9, end: 14, bold: true },
+        { start: 9, end: 11, dimColor: true },
+        { start: 12, end: 14, dimColor: true },
+        {
+          start: 16,
+          end: 26,
+          color: "#000003",
+          backgroundColor: "#111111",
+        },
+        { start: 16, end: 19, dimColor: true },
+        { start: 19, end: 26, color: "#000007" },
+        {
+          start: 27,
+          end: 32,
+          color: "#000003",
+          backgroundColor: "#111111",
+        },
+        { start: 27, end: 30, color: "#000005", italic: true },
+        { start: 30, end: 32, color: "#AAAAAA" },
+        {
+          start: 33,
+          end: 36,
+          color: "#000003",
+          backgroundColor: "#111111",
+        },
+        { start: 33, end: 36, dimColor: true },
+      ],
+    });
+    expect(paints).toEqual([]);
+  });
+
+  test("[positive] `/`で始まる下書きを編集すると装飾を追加しない", async ($, on) => {
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("prompt.edit", (_$, e) => ({
+      text: e.inputText,
+      cursor: e.inputText.length,
+    }));
+
+    const result = await toDraftEvents($.prompt).edit(toEditInput("/a **b**"));
+
+    expect(result).toEqual({ text: "/a **b**", cursor: 8, decorations: [] });
+  });
+
+  test("[positive] シェルモードのヒント行を描画した後に下書きを編集すると装飾を追加しない", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("prompt.edit", (_$, e) => ({
+      text: e.inputText,
+      cursor: e.inputText.length,
+    }));
+    const hint = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "PromptHint",
+      requestId: "hint",
+      props: { isDraft: false, isWorking: false, hint: "", isShellMode: true },
+    });
+    await hint.drawn();
+
+    const result = await toDraftEvents($.prompt).edit(toEditInput("**a**"));
+
+    expect(result).toEqual({ text: "**a**", cursor: 5, decorations: [] });
+    await hint.unmount();
+  });
+
+  test("[positive] シェルモードではないヒント行を描画し直した後に下書きを編集すると装飾を返す", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("prompt.edit", (_$, e) => ({
+      text: e.inputText,
+      cursor: e.inputText.length,
+    }));
+    const shellHint = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "PromptHint",
+      requestId: "shell-hint",
+      props: { isDraft: false, isWorking: false, hint: "", isShellMode: true },
+    });
+    await shellHint.drawn();
+    await shellHint.unmount();
+    const hint = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "PromptHint",
+      requestId: "hint",
+      props: { isDraft: false, isWorking: false, hint: "" },
+    });
+    await hint.drawn();
+
+    const result = await toDraftEvents($.prompt).edit(toEditInput("**a**"));
+
+    expect(result).toEqual({
+      text: "**a**",
+      cursor: 5,
+      decorations: [
+        { start: 0, end: 5, bold: true },
+        { start: 0, end: 2, dimColor: true },
+        { start: 3, end: 5, dimColor: true },
+      ],
+    });
+    await hint.unmount();
+  });
+
+  test("[positive] 解析が上限の時間までに終わらない長さの下書きを編集すると装飾を追加しない", async ($, on) => {
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("prompt.edit", (_$, e) => ({
+      text: e.inputText,
+      cursor: e.inputText.length,
+    }));
+
+    const result = await toDraftEvents($.prompt).edit(toEditInput(LONG_DRAFT));
+
+    expect(result).toEqual({
+      text: LONG_DRAFT,
+      cursor: LONG_DRAFT.length,
+      decorations: [],
+    });
+  });
+});
+
+describe("prompt.change", () => {
+  test("[positive] 履歴から下書きを呼び出すと入力欄から読み取った下書きにテーマの配色の装飾を付ける", async ($, on) => {
+    const paints: PromptPaintArgs[] = [];
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("prompt.read", () => ({ value: { text: "`b`", cursor: 3 } }));
+    on("prompt.paint", (_$, e) => {
+      paints.push(e);
+
+      return { value: { isPainted: true, text: "`b`", cursor: 3 } };
+    });
+    on("prompt.change", (_$, e) => ({ text: e.text }));
+
+    const result = await toDraftEvents($.prompt).change({
+      text: "**a**",
+      cursor: 5,
+      origin: { kind: "history" },
+    });
+
+    expect(result).toEqual({ text: "**a**" });
+    expect(paints).toEqual([{
+      text: "`b`",
+      decorations: [
+        {
+          start: 0,
+          end: 3,
+          color: "#000002",
+          backgroundColor: "#111111",
+        },
+        { start: 0, end: 1, dimColor: true },
+        { start: 2, end: 3, dimColor: true },
+      ],
+    }]);
+  });
+
+  test("[positive] 履歴から呼び出した下書きを装飾した後に2回編集すると入力欄に付けた装飾を1回だけ消去する", async ($, on) => {
+    const paints: PromptPaintArgs[] = [];
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("prompt.read", () => ({ value: { text: "a", cursor: 1 } }));
+    on("prompt.paint", (_$, e) => {
+      paints.push(e);
+
+      return { value: { isPainted: true, text: "a", cursor: 1 } };
+    });
+    on("prompt.change", (_$, e) => ({ text: e.text }));
+    on("prompt.edit", (_$, e) => ({
+      text: e.inputText,
+      cursor: e.inputText.length,
+    }));
+    await toDraftEvents($.prompt).change({
+      text: "a",
+      cursor: 1,
+      origin: { kind: "history" },
+    });
+
+    await toDraftEvents($.prompt).edit(toEditInput("ab"));
+    await toDraftEvents($.prompt).edit(toEditInput("abc"));
+
+    expect(paints).toEqual([
+      { text: "a", decorations: [] },
+      { decorations: [] },
+    ]);
+  });
+
+  test("[positive] 入力欄が装飾を受け付けなかった後に編集すると入力欄の装飾を消去しない", async ($, on) => {
+    const paints: PromptPaintArgs[] = [];
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("prompt.read", () => ({ value: { text: "a", cursor: 1 } }));
+    on("prompt.paint", (_$, e) => {
+      paints.push(e);
+
+      return { value: { isPainted: false, text: "", cursor: 0 } };
+    });
+    on("prompt.change", (_$, e) => ({ text: e.text }));
+    on("prompt.edit", (_$, e) => ({
+      text: e.inputText,
+      cursor: e.inputText.length,
+    }));
+    await toDraftEvents($.prompt).change({
+      text: "a",
+      cursor: 1,
+      origin: { kind: "history" },
+    });
+
+    await toDraftEvents($.prompt).edit(toEditInput("ab"));
+
+    expect(paints).toEqual([{ text: "a", decorations: [] }]);
+  });
+
+  test("[positive] 解析が上限の時間までに終わらない長さの下書きを履歴から呼び出すと入力欄に空の装飾を付ける", async ($, on) => {
+    const paints: PromptPaintArgs[] = [];
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("prompt.read", () => ({ value: { text: LONG_DRAFT, cursor: 0 } }));
+    on("prompt.paint", (_$, e) => {
+      paints.push(e);
+
+      return { value: { isPainted: true, text: LONG_DRAFT, cursor: 0 } };
+    });
+    on("prompt.change", (_$, e) => ({ text: e.text }));
+
+    await toDraftEvents($.prompt).change({
+      text: LONG_DRAFT,
+      cursor: 0,
+      origin: { kind: "history" },
+    });
+
+    expect(paints).toEqual([{ text: LONG_DRAFT, decorations: [] }]);
   });
 });

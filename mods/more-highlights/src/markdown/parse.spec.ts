@@ -1,10 +1,14 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 
 import type { TokenType } from "micromark-util-types";
 
 import type { MdNode } from "./parse.ts";
 
-import { parseMarkdown, toFenceLanguageNames } from "./parse.ts";
+import {
+  parseMarkdown,
+  parseMarkdownWithin,
+  toFenceLanguageNames,
+} from "./parse.ts";
 
 type ParseCase = {
   title: string;
@@ -296,6 +300,72 @@ describe("parseMarkdown", () => {
     },
   ])("[positive] $title", ({ markdown, nodes }) => {
     expect(parseMarkdown(markdown)).toEqual(nodes);
+  });
+});
+
+describe("parseMarkdownWithin", () => {
+  test("[positive] 期限を過ぎないとき分割の境界をまたぐ文字と記法を含む本文をトークンの木にする", () => {
+    const isExpired = mock(() => false);
+    const leadingText = `${"a".repeat(999)}😀 `;
+
+    const result = parseMarkdownWithin(`${leadingText}**b**`, isExpired);
+
+    expect(result).toEqual([
+      token(
+        "content",
+        token(
+          "paragraph",
+          token("data", text(leadingText)),
+          token(
+            "strong",
+            token("strongSequence", text("**")),
+            token("strongText", token("data", text("b"))),
+            token("strongSequence", text("**")),
+          ),
+        ),
+      ),
+    ]);
+    expect(isExpired.mock.calls).toEqual([[], [], []]);
+  });
+
+  test("[positive] 最初の分割を渡す前に期限を過ぎているとき解析せずにundefinedを返す", () => {
+    const isExpired = mock(() => true);
+
+    const result = parseMarkdownWithin("a".repeat(2001), isExpired);
+
+    expect(result).toBeUndefined();
+    expect(isExpired.mock.calls).toEqual([[]]);
+  });
+
+  test("[positive] 2番目の分割を渡す前に期限を過ぎたとき残りを解析せずにundefinedを返す", () => {
+    const isExpired = mock<() => boolean>()
+      .mockReturnValueOnce(false)
+      .mockReturnValue(true);
+
+    const result = parseMarkdownWithin("a".repeat(2001), isExpired);
+
+    expect(result).toBeUndefined();
+    expect(isExpired.mock.calls).toEqual([[], []]);
+  });
+
+  test("[positive] 最後の分割を渡した後に期限を過ぎたとき後処理をせずにundefinedを返す", () => {
+    const isExpired = mock(() => true);
+
+    const result = parseMarkdownWithin("a", isExpired);
+
+    expect(result).toBeUndefined();
+    expect(isExpired.mock.calls).toEqual([[]]);
+  });
+
+  test("[positive] 後処理の後に期限を過ぎたときundefinedを返す", () => {
+    const isExpired = mock<() => boolean>()
+      .mockReturnValueOnce(false)
+      .mockReturnValue(true);
+
+    const result = parseMarkdownWithin("a", isExpired);
+
+    expect(result).toBeUndefined();
+    expect(isExpired.mock.calls).toEqual([[], []]);
   });
 });
 

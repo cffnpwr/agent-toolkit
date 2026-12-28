@@ -15,6 +15,8 @@ const LINE_ENDING_TYPES: readonly TokenType[] = [
   "lineEndingBlank",
 ];
 
+const CHUNK_LENGTH = 1000;
+
 const EXTENSIONS = [
   gfmAutolinkLiteral(),
   gfmFootnote(),
@@ -95,4 +97,34 @@ export const parseMarkdown = (text: string): MdNode[] => {
   );
 
   return toNodes(text, events);
+};
+
+export const parseMarkdownWithin = (
+  text: string,
+  isExpired: () => boolean,
+): MdNode[] | undefined => {
+  const toChunks = preprocess();
+  const document = parse({ extensions: EXTENSIONS }).document();
+  let offset = 0;
+
+  // 解析を途中で中止できるように、本文を分割して渡すたびに期限を確認
+  while (text.length - offset > CHUNK_LENGTH) {
+    if (isExpired()) {
+      return undefined;
+    }
+
+    document.write(toChunks(text.slice(offset, offset + CHUNK_LENGTH)));
+    offset += CHUNK_LENGTH;
+  }
+
+  const events = document.write(
+    toChunks(text.slice(offset), undefined, true),
+  );
+  if (isExpired()) {
+    return undefined;
+  }
+
+  const processedEvents = postprocess(events);
+
+  return isExpired() ? undefined : toNodes(text, processedEvents);
 };

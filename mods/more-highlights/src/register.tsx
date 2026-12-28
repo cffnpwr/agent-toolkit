@@ -15,9 +15,12 @@ import {
   THEME_SETTING_KEY,
 } from "./theme/themeLoader.ts";
 import { parseThemeOptions } from "./theme/themeOptions.ts";
-import { toThemedBlocks } from "./themedRender.ts";
+import { toThemedBlocks, toThemedDecorations } from "./themedRender.ts";
+import { hasReachedTimeLimit } from "./timeLimit.ts";
 
 const MAX_DRAWN_CHARACTERS = 100_000;
+const DRAFT_TIME_LIMIT = 50;
+const COMMAND_PREFIX = "/";
 const PERSON_ORIGIN_KINDS: ReadonlySet<PromptOrigin["kind"]> = new Set([
   "composer",
   "bridge",
@@ -29,6 +32,12 @@ export const register: Register = (on, options) => {
   const renderer = {
     themeLoader,
     prepareHighlight: createCodeHighlighter(),
+  };
+  let isShellMode = false;
+  let hasPaintedDraft = false;
+
+  const isDecorated = (text: string): boolean => {
+    return !isShellMode && !text.startsWith(COMMAND_PREFIX);
   };
 
   on("config.set", { key: THEME_SETTING_KEY }, async ($, e, next) => {
@@ -42,7 +51,48 @@ export const register: Register = (on, options) => {
   });
   on("session.start", (_$, e, next) => next(e));
   on("prompt.submit", (_$, e, next) => next(e));
-  on("prompt.edit", (_$, e, next) => next(e));
+  on("ui.render", { component: "PromptHint" }, (_$, e, next) => {
+    isShellMode = e.props.isShellMode === true;
+
+    return next(e);
+  });
+  on("prompt.edit", async ($, e, next) => {
+    const box = await next(e);
+    const decorations = isDecorated(box.text)
+      ? await toThemedDecorations(
+        $,
+        renderer,
+        () => hasReachedTimeLimit(next.budget, DRAFT_TIME_LIMIT),
+        box.text,
+      )
+      : [];
+    if (hasPaintedDraft) {
+      // `$.prompt.paint`の装飾は編集の後も同じ位置に残るため消去
+      await $.prompt.paint({ decorations: [] });
+      hasPaintedDraft = false;
+    }
+
+    return {
+      ...box,
+      decorations: [...(box.decorations ?? []), ...decorations],
+    };
+  });
+  on("prompt.change", async ($, e, next) => {
+    const result = await next(e);
+    const { text } = await $.prompt.read();
+    const decorations = isDecorated(text)
+      ? await toThemedDecorations(
+        $,
+        renderer,
+        () => hasReachedTimeLimit(next.budget, DRAFT_TIME_LIMIT),
+        text,
+      )
+      : [];
+    const { isPainted } = await $.prompt.paint({ text, decorations });
+    hasPaintedDraft = isPainted;
+
+    return result;
+  });
   on("ui.render", { component: "AssistantMessage" }, async ($, e, next) => {
     const { text, isFirstOfReply, isSummary = false } = e.props;
     const message = { text, isFirstOfReply, isSummary };
