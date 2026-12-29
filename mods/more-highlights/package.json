@@ -1,0 +1,46 @@
+{
+  "name": "more-highlights",
+  "version": "0.1.0",
+  "description": "Highlights Markdown in Claude Code's replies and prompt box",
+  "author": {
+    "name": "cffnpwr"
+  },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsdown",
+    "lint": "eslint . --max-warnings=0",
+    "test": "bun run --parallel test:unit test:mods",
+    "test:mods": "bun scripts/testMods.ts",
+    "test:unit": "bun test .spec.",
+    "typecheck": "bun run --parallel typecheck:scripts typecheck:src",
+    "typecheck:scripts": "tsc --noEmit",
+    "typecheck:src": "tsc --noEmit -p src",
+    "validate": "claude plugin validate dist"
+  },
+  "devDependencies": {
+    "@cffnpwr/eslint-config": "2.1.0",
+    "@cffnpwr/tsconfig": "1.0.0",
+    "@shikijs/vscode-textmate": "10.1.0",
+    "@types/bun": "1.5.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@typescript/native": "npm:typescript@7.1.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "jiti": "2.7.0",
+    "linguist-languages": "9.6.0",
+    "micromark": "4.0.3",
+    "micromark-extension-gfm-autolink-literal": "2.1.0",
+    "micromark-extension-gfm-footnote": "2.1.0",
+    "micromark-extension-gfm-strikethrough": "2.1.0",
+    "micromark-extension-gfm-table": "2.1.2",
+    "micromark-extension-gfm-task-list-item": "2.1.0",
+    "micromark-util-types": "2.0.3",
+    "shiki": "4.8.2",
+    "string-width": "9.0.0",
+    "tsdown": "0.23.11",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "valibot": "1.6.0"
+  }
+}

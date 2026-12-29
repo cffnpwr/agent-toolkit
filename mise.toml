@@ -1,0 +1,5 @@
+monorepo_root = true
+
+[monorepo]
+lockfile = true
+config_roots = ["mods/more-highlights"]
