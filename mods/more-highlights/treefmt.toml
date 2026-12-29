@@ -1,0 +1,11 @@
+tree-root-file = "treefmt.toml"
+
+[formatter.eslint]
+command = "bun"
+options = ["run", "eslint", "--fix"]
+includes = ["*.js", "*.ts", "*.tsx"]
+
+[formatter.shfmt]
+command = "shfmt"
+options = ["--write"]
+includes = ["*.sh"]

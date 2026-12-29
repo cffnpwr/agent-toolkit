@@ -1,13 +1,21 @@
 [tools]
+"aqua:numtide/treefmt" = "2.6.0"
 "aqua:sharkdp/fd" = "10.5.2"
 bun = "1.5.0"
 shellcheck = "0.12.0"
+shfmt = "3.15.0"
+
+[tasks.format]
+run = "treefmt"
 
 [tasks.lint]
 depends = ["lint:*"]
 
+[tasks."lint:format"]
+run = "treefmt --ci"
+
 [tasks."lint:typescript"]
 run = "bun run lint"
 
-[tasks."lint:shellcheck"]
+[tasks."lint:shellscript"]
 run = "fd --hidden --exclude .git --type file --extension sh --exec-batch shellcheck"
