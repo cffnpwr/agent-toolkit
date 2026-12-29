@@ -18,6 +18,10 @@ const COPY_BUTTON_LABEL_LENGTH = 4;
 const BLOCKS_BEFORE_LAST_CODE = "    c\n\nb\n\n    ";
 const CODE_BLOCK_COUNT = 2;
 const FULLSCREEN_VIEWPORT = { columns: 80, rows: 24, isFullscreen: true };
+const TABLE = "|a|\n|-|\n|bb|";
+const ALIGNED_TABLE_WIDTH = 4;
+const TABLE_PADDING_LENGTH = 2;
+const USER_PADDING_RIGHT = 1;
 const THEME_PATH = /\/themes\/github-dark\.json$/;
 const INDEX_PATH = /\/index\.json$/;
 const GRAMMAR_PATH = /\/langs\/fixture\.json$/;
@@ -1268,6 +1272,352 @@ describe("AssistantMessage", () => {
     expect(await ui.find({ type: "Button" })).toBeUndefined();
     await ui.unmount();
   });
+
+  test("[positive] 列幅をそろえた行の幅が表示幅と同じテーブルを描画すると列幅をそろえて描画する", async ($, on) => {
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      viewport: { columns: PREFIX_LENGTH + ALIGNED_TABLE_WIDTH, rows: 24 },
+      props: { text: TABLE, isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "a",
+              " ",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              {
+                type: "Text",
+                props: { dimColor: true },
+                children: ["--"],
+              },
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "bb",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+            ],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] 列を最小の幅にした行の幅が表示幅を1桁超えるテーブルを描画するとソースのまま描画する", async ($, on) => {
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      viewport: { columns: PREFIX_LENGTH + ALIGNED_TABLE_WIDTH - 1, rows: 24 },
+      props: { text: TABLE, isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "a",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              {
+                type: "Text",
+                props: { dimColor: true },
+                children: ["-"],
+              },
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "bb",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+            ],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] 列幅をそろえた行の幅が表示幅を超えるテーブルを描画すると列の中で折り返し本文の行の間に区切り線を描画する", async ($, on) => {
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      viewport: { columns: PREFIX_LENGTH + ALIGNED_TABLE_WIDTH, rows: 24 },
+      props: { text: "|a|\n|-|\n|bb cc|\n|d|", isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "a",
+              " ",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              { type: "Text", props: { dimColor: true }, children: ["--"] },
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "bb",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "cc",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              { type: "Text", props: { dimColor: true }, children: ["--"] },
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "d",
+              " ",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+            ],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] テーブルに補う文字を含む文字数の合計が上限と同じとき表示幅を取得できなくても列幅をそろえて描画する", async ($, on) => {
+    const paragraph = "c".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - `${TABLE}\n\n`.length
+      - TABLE_PADDING_LENGTH,
+    );
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: `${TABLE}\n\n${paragraph}`, isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "a",
+              " ",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              {
+                type: "Text",
+                props: { dimColor: true },
+                children: ["--"],
+              },
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "bb",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              "\n",
+              paragraph,
+            ],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] テーブルに補う文字を含む文字数の合計が上限を1文字超えるときテーブルをソースのまま描画する", async ($, on) => {
+    const paragraph = "c".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - `${TABLE}\n\n`.length
+      - TABLE_PADDING_LENGTH
+      + 1,
+    );
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: `${TABLE}\n\n${paragraph}`, isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "a",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              {
+                type: "Text",
+                props: { dimColor: true },
+                children: ["-"],
+              },
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "bb",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              "\n",
+              paragraph,
+            ],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] テーブルに補う文字とコピーボタンを含む文字数の合計が上限と同じときコピーボタンを描画する", async ($, on) => {
+    const code = "c".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - `${TABLE}\n\n    `.length
+      - TABLE_PADDING_LENGTH
+      - COPY_BUTTON_LABEL_LENGTH,
+    );
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: { text: `${TABLE}\n\n    ${code}`, isFirstOfReply: true },
+    });
+
+    // テーブルとコピーボタンの描画の全体は他のテストで検証するため、ボタンの有無だけを検証
+    expect(await ui.find({ type: "Button" })).toBeDefined();
+    await ui.unmount();
+  });
+
+  test("[positive] テーブルに補う文字とコピーボタンを含む文字数の合計が上限を1文字超えるときコピーボタンを描画しない", async ($, on) => {
+    const code = "c".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - `${TABLE}\n\n    `.length
+      - TABLE_PADDING_LENGTH
+      - COPY_BUTTON_LABEL_LENGTH
+      + 1,
+    );
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: { text: `${TABLE}\n\n    ${code}`, isFirstOfReply: true },
+    });
+
+    // テーブルとコードブロックの描画の全体は他のテストで検証するため、描画したpluginの名前と、ボタンの有無だけを検証
+    expect(await ui.drawn()).toMatchObject({ part: { plugin: PLUGIN_NAME } });
+    expect(await ui.find({ type: "Button" })).toBeUndefined();
+    await ui.unmount();
+  });
 });
 
 describe("UserMessage", () => {
@@ -1752,6 +2102,360 @@ describe("UserMessage", () => {
     });
 
     // コードブロックの描画の全体は他のテストで検証するため、描画したpluginとボタンの有無だけを検証
+    expect(await ui.drawn()).toMatchObject({ part: { plugin: PLUGIN_NAME } });
+    expect(await ui.find({ type: "Button" })).toBeUndefined();
+    await ui.unmount();
+  });
+
+  test("[positive] 列幅をそろえた行の幅が行の右の余白を除く表示幅と同じテーブルを描画すると列幅をそろえて描画する", async ($, on) => {
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      viewport: {
+        columns: PREFIX_LENGTH + ALIGNED_TABLE_WIDTH + USER_PADDING_RIGHT,
+        rows: 24,
+      },
+      props: {
+        text: TABLE,
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: {
+        backgroundColor: "userMessageBackground",
+        flexDirection: "row",
+        marginTop: 1,
+        paddingRight: 1,
+      },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{
+            type: "Text",
+            props: { dimColor: true },
+            children: ["❯ "],
+          }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            props: { color: "text" },
+            children: [
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "a",
+              " ",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              {
+                type: "Text",
+                props: { dimColor: true },
+                children: ["--"],
+              },
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "bb",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+            ],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] 列を最小の幅にした行の幅が行の右の余白を除く表示幅を1桁超えるテーブルを描画するとソースのまま描画する", async ($, on) => {
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      viewport: {
+        columns: PREFIX_LENGTH + ALIGNED_TABLE_WIDTH + USER_PADDING_RIGHT - 1,
+        rows: 24,
+      },
+      props: {
+        text: TABLE,
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: {
+        backgroundColor: "userMessageBackground",
+        flexDirection: "row",
+        marginTop: 1,
+        paddingRight: 1,
+      },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{
+            type: "Text",
+            props: { dimColor: true },
+            children: ["❯ "],
+          }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            props: { color: "text" },
+            children: [
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "a",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              {
+                type: "Text",
+                props: { dimColor: true },
+                children: ["-"],
+              },
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "bb",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+            ],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] テーブルに補う文字を含む文字数の合計が上限と同じとき表示幅を取得できなくても列幅をそろえて描画する", async ($, on) => {
+    const paragraph = "c".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - `${TABLE}\n\n`.length
+      - TABLE_PADDING_LENGTH,
+    );
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      props: {
+        text: `${TABLE}\n\n${paragraph}`,
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: {
+        backgroundColor: "userMessageBackground",
+        flexDirection: "row",
+        marginTop: 1,
+        paddingRight: 1,
+      },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{
+            type: "Text",
+            props: { dimColor: true },
+            children: ["❯ "],
+          }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            props: { color: "text" },
+            children: [
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "a",
+              " ",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              {
+                type: "Text",
+                props: { dimColor: true },
+                children: ["--"],
+              },
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "bb",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              "\n",
+              paragraph,
+            ],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] テーブルに補う文字を含む文字数の合計が上限を1文字超えるときテーブルをソースのまま描画する", async ($, on) => {
+    const paragraph = "c".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - `${TABLE}\n\n`.length
+      - TABLE_PADDING_LENGTH
+      + 1,
+    );
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      props: {
+        text: `${TABLE}\n\n${paragraph}`,
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: {
+        backgroundColor: "userMessageBackground",
+        flexDirection: "row",
+        marginTop: 1,
+        paddingRight: 1,
+      },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{
+            type: "Text",
+            props: { dimColor: true },
+            children: ["❯ "],
+          }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            props: { color: "text" },
+            children: [
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "a",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              {
+                type: "Text",
+                props: { dimColor: true },
+                children: ["-"],
+              },
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "bb",
+              { type: "Text", props: { dimColor: true }, children: ["|"] },
+              "\n",
+              "\n",
+              paragraph,
+            ],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    await ui.unmount();
+  });
+
+  test("[positive] テーブルに補う文字とコピーボタンを含む文字数の合計が上限と同じときコピーボタンを描画する", async ($, on) => {
+    const code = "c".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - `${TABLE}\n\n    `.length
+      - TABLE_PADDING_LENGTH
+      - COPY_BUTTON_LABEL_LENGTH,
+    );
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: {
+        text: `${TABLE}\n\n    ${code}`,
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    // テーブルとコピーボタンの描画の全体は他のテストで検証するため、ボタンの有無だけを検証
+    expect(await ui.find({ type: "Button" })).toBeDefined();
+    await ui.unmount();
+  });
+
+  test("[positive] テーブルに補う文字とコピーボタンを含む文字数の合計が上限を1文字超えるときコピーボタンを描画しない", async ($, on) => {
+    const code = "c".repeat(
+      MAX_DRAWN_CHARACTERS
+      - PREFIX_LENGTH
+      - `${TABLE}\n\n    `.length
+      - TABLE_PADDING_LENGTH
+      - COPY_BUTTON_LABEL_LENGTH
+      + 1,
+    );
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "UserMessage",
+      requestId: "message",
+      viewport: FULLSCREEN_VIEWPORT,
+      props: {
+        text: `${TABLE}\n\n    ${code}`,
+        origin: { kind: "composer" },
+        isExpanded: false,
+      },
+    });
+
+    // テーブルとコードブロックの描画の全体は他のテストで検証するため、描画したpluginの名前と、ボタンの有無だけを検証
     expect(await ui.drawn()).toMatchObject({ part: { plugin: PLUGIN_NAME } });
     expect(await ui.find({ type: "Button" })).toBeUndefined();
     await ui.unmount();

@@ -5,10 +5,12 @@ import { createCodeHighlighter } from "./highlight/codeHighlighter.ts";
 import {
   countDrawnCharacters,
   renderAssistantMessage,
+  toAssistantTextWidth,
 } from "./render/assistantMessage.tsx";
 import {
   countUserMessageCharacters,
   renderUserMessage,
+  toUserTextWidth,
 } from "./render/userMessage.tsx";
 import {
   createThemeLoader,
@@ -102,13 +104,21 @@ export const register: Register = (on, options) => {
       return next(e);
     }
 
-    const blocks = await toThemedBlocks($, renderer, text);
+    const maxExtraCharacters = MAX_DRAWN_CHARACTERS - drawnCharacters;
+    const { blocks, addedLength } = await toThemedBlocks($, renderer, text, {
+      // 表示幅を取得できない場合は、表示幅によらず列幅をそろえる
+      maxLineWidth: toAssistantTextWidth(
+        message,
+        e.viewport?.columns ?? Infinity,
+      ),
+      maxAddedLength: maxExtraCharacters,
+    });
 
     return renderAssistantMessage(
       $.ui.resolve(e),
       message,
       blocks,
-      toCopyCode($, e.viewport, MAX_DRAWN_CHARACTERS - drawnCharacters, blocks),
+      toCopyCode($, e.viewport, maxExtraCharacters - addedLength, blocks),
     );
   });
   on("ui.render", { component: "UserMessage" }, async ($, e, next) => {
@@ -122,12 +132,17 @@ export const register: Register = (on, options) => {
       return next(e);
     }
 
-    const blocks = await toThemedBlocks($, renderer, text);
+    const maxExtraCharacters = MAX_DRAWN_CHARACTERS - drawnCharacters;
+    const { blocks, addedLength } = await toThemedBlocks($, renderer, text, {
+      // 表示幅を取得できない場合は、表示幅によらず列幅をそろえる
+      maxLineWidth: toUserTextWidth(e.viewport?.columns ?? Infinity),
+      maxAddedLength: maxExtraCharacters,
+    });
 
     return renderUserMessage(
       $.ui.resolve(e),
       blocks,
-      toCopyCode($, e.viewport, MAX_DRAWN_CHARACTERS - drawnCharacters, blocks),
+      toCopyCode($, e.viewport, maxExtraCharacters - addedLength, blocks),
     );
   });
 };

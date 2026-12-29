@@ -13,6 +13,10 @@ const MARGIN_TOP = 1;
 const PADDING_RIGHT = 1;
 const TEXT_STYLE: TextStyle = { color: "text" };
 
+export const toUserTextWidth = (columns: number): number => {
+  return columns - PREFIX.length - PADDING_RIGHT;
+};
+
 export const countUserMessageCharacters = (text: string): number => {
   return PREFIX.length + text.length;
 };

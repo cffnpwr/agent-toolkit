@@ -38,6 +38,7 @@
     "micromark-extension-gfm-task-list-item": "2.1.0",
     "micromark-util-types": "2.0.3",
     "shiki": "4.8.2",
+    "string-width": "9.0.0",
     "tsdown": "0.23.11",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "valibot": "1.6.0"

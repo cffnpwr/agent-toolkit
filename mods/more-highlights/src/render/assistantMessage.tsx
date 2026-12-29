@@ -41,6 +41,11 @@ const toSummarizedBlocks = (
   ];
 };
 
+export const toAssistantTextWidth = (
+  { isFirstOfReply }: AssistantMessage,
+  columns: number,
+): number => columns - toPrefix(isFirstOfReply).length;
+
 export const countDrawnCharacters = (message: AssistantMessage): number => {
   const summaryMark = message.isSummary ? SUMMARY_MARK : "";
 

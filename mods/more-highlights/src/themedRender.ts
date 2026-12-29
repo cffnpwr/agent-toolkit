@@ -1,8 +1,9 @@
 import type { EngineInterface } from "claude-code";
 
 import type { PrepareHighlight } from "./highlight/codeHighlighter.ts";
+import type { TableLimit } from "./markdown/table/tableAlignment.ts";
 import type { DraftDecoration } from "./render/draftDecoration.ts";
-import type { StyledBlock } from "./render/styledBlock.ts";
+import type { MessageBlocks } from "./render/messageBlocks.ts";
 import type { ThemeLoader } from "./theme/themeLoader.ts";
 
 import { readDataFile } from "./dataFile.ts";
@@ -19,7 +20,8 @@ export const toThemedBlocks = async (
   $: EngineInterface,
   { themeLoader, prepareHighlight }: ThemedRenderer,
   text: string,
-): Promise<readonly StyledBlock[]> => {
+  tableLimit: TableLimit,
+): Promise<MessageBlocks> => {
   const theme = await loadCurrentTheme($, themeLoader);
 
   return toMessageBlocks(
@@ -32,6 +34,7 @@ export const toThemedBlocks = async (
       );
     },
     text,
+    tableLimit,
   );
 };
 
