@@ -1,4 +1,8 @@
 {
   "extends": "@cffnpwr/tsconfig/bun",
+  "compilerOptions": {
+    "typeRoots": ["dist/.claude-plugin/types", "node_modules/@types"],
+    "types": ["bun", "claude-code"]
+  },
   "include": ["*.config.ts", "scripts/**/*.ts", "src/**/*.spec.ts"]
 }

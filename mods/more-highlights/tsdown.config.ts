@@ -6,6 +6,7 @@ import { pluginManifest } from "./scripts/pluginManifest.ts";
 import { shikiData } from "./scripts/shikiData.ts";
 
 const OUT_DIR = "dist";
+const TERMINAL_SCRIPT = "src/theme/terminalColorScheme.sh";
 
 export default defineConfig({
   entry: { register: "src/register.tsx" },
@@ -19,5 +20,6 @@ export default defineConfig({
   clean: [`${OUT_DIR}/!(.claude-plugin)`, `${OUT_DIR}/.claude-plugin/!(types)`],
   failOnWarn: true,
   plugins: [pluginManifest(packageJson), shikiData(), moduleSize()],
+  copy: [TERMINAL_SCRIPT],
   outExtensions: () => ({ js: ".js" }),
 });

@@ -1,4 +1,6 @@
-import type { PromptOrigin, Register } from "claude-code";
+import type { EngineInterface, PromptOrigin, Register } from "claude-code";
+
+import type { ThemeLoader } from "./theme/themeLoader.ts";
 
 import { toCopyCode } from "./copyCode.ts";
 import { createCodeHighlighter } from "./highlight/codeHighlighter.ts";
@@ -14,6 +16,7 @@ import {
 } from "./render/userMessage.tsx";
 import {
   createThemeLoader,
+  refreshColorScheme,
   setThemeSetting,
   THEME_SETTING_KEY,
 } from "./theme/themeLoader.ts";
@@ -28,6 +31,15 @@ const PERSON_ORIGIN_KINDS: ReadonlySet<PromptOrigin["kind"]> = new Set([
   "composer",
   "bridge",
 ]);
+
+const redrawOnColorSchemeChange = async (
+  $: EngineInterface,
+  themeLoader: ThemeLoader,
+): Promise<void> => {
+  if (await refreshColorScheme($, themeLoader)) {
+    $.ui.invalidate("ui.render");
+  }
+};
 
 export const register: Register = (on, options) => {
   const { darkTheme, lightTheme } = parseThemeOptions(options);
@@ -47,13 +59,24 @@ export const register: Register = (on, options) => {
     const result = await next(e);
     if (result.deny === undefined) {
       setThemeSetting(themeLoader, result.value);
+      await refreshColorScheme($, themeLoader);
       $.ui.invalidate("ui.render");
     }
 
     return result;
   });
-  on("session.start", (_$, e, next) => next(e));
-  on("prompt.submit", (_$, e, next) => next(e));
+  on("session.start", async ($, e, next) => {
+    const result = await next(e);
+    // modsの再読み込みで端末の応答のファイルが残らないように、背景色の問い合わせの完了まで待機
+    await redrawOnColorSchemeChange($, themeLoader);
+
+    return result;
+  });
+  on("prompt.submit", ($, e, next) => {
+    void redrawOnColorSchemeChange($, themeLoader);
+
+    return next(e);
+  });
   on("ui.render", { component: "PromptHint" }, (_$, e, next) => {
     isShellMode = e.props.isShellMode === true;
 

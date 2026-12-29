@@ -1,5 +1,6 @@
 import type {
   ConfigRow,
+  ProcessRunResult,
   PromptChangeInput,
   PromptChangeResult,
   PromptEditInput,
@@ -22,6 +23,10 @@ const TABLE = "|a|\n|-|\n|bb|";
 const ALIGNED_TABLE_WIDTH = 4;
 const TABLE_PADDING_LENGTH = 2;
 const USER_PADDING_RIGHT = 1;
+const DARK_REPLY = "\u001B]11;rgb:1111/1111/1111\u001B\\\u001B[?62;22c";
+const LIGHT_REPLY = "\u001B]11;rgb:eeee/eeee/eeee\u001B\\\u001B[?62;22c";
+const SESSION_INFO = { transcriptPath: "", scratchpadDir: "/scratchpad" };
+const REPLY_PATH = /^\/scratchpad\/more-highlights-terminal-reply-[\da-f-]{36}$/;
 const THEME_PATH = /\/themes\/github-dark\.json$/;
 const INDEX_PATH = /\/index\.json$/;
 const GRAMMAR_PATH = /\/langs\/fixture\.json$/;
@@ -95,6 +100,14 @@ const toConfigRows = (theme: string): ConfigRow[] => [
     isLocked: false,
   },
 ];
+
+const PROCESS_RESULT: ProcessRunResult = {
+  exitCode: 0,
+  stdout: "",
+  stderr: "",
+  isStdoutTruncated: false,
+  isStderrTruncated: false,
+};
 
 type DraftEvents = {
   edit: (input: PromptEditInput) => Promise<PromptEditResult>;
@@ -877,6 +890,313 @@ describe("AssistantMessage", () => {
     });
 
     expect(result).toEqual({ deny: "locked" });
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [{
+              type: "Text",
+              props: { color: "#000004", backgroundColor: "#eeeeee" },
+              children: [
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+                "a",
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+              ],
+            }],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+  });
+
+  test("[positive] テーマ設定がautoで端末の背景色が明るいときセッションを開始すると背景色を問い合わせ明るいテーマで描画する", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("auto") }));
+    on("session.info", () => ({ value: SESSION_INFO }));
+    on("process.run", () => ({ value: PROCESS_RESULT }));
+    on("fs.read", { path: REPLY_PATH }, () => ({ value: LIGHT_REPLY }));
+    on("fs.remove", () => ({ value: undefined }));
+    on("fs.read", { path: /\/themes\/github-light\.json$/ }, () => {
+      return { value: LIGHT_THEME };
+    });
+
+    on("session.start", (_$, e) => ({ cwd: e.cwd }));
+    await $.session.start({
+      cwd: "/",
+      surface: "terminal",
+      isInteractive: true,
+    });
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: "`a`", isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [{
+              type: "Text",
+              props: { color: "#000004", backgroundColor: "#eeeeee" },
+              children: [
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+                "a",
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+              ],
+            }],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+  });
+
+  test("[positive] テーマ設定がautoのときセッションの開始は端末の応答のファイルを削除した後に完了する", async ($, on) => {
+    const removedPaths: string[] = [];
+    on("config.list", () => ({ value: toConfigRows("auto") }));
+    on("session.info", () => ({ value: SESSION_INFO }));
+    on("process.run", () => ({ value: PROCESS_RESULT }));
+    on("fs.read", { path: REPLY_PATH }, () => ({ value: LIGHT_REPLY }));
+    on("fs.remove", (_$, e) => {
+      removedPaths.push(e.path);
+
+      return { value: undefined };
+    });
+
+    on("session.start", (_$, e) => ({ cwd: e.cwd }));
+    await $.session.start({
+      cwd: "/",
+      surface: "terminal",
+      isInteractive: true,
+    });
+
+    expect(removedPaths.map((path) => REPLY_PATH.test(path))).toEqual([true]);
+  });
+
+  test("[positive] テーマ設定がautoで端末の背景色が暗から明へ変わった後にプロンプトを送信すると表示済みの返信を明るいテーマで再描画する", async ($, on) => {
+    const replies = [DARK_REPLY, LIGHT_REPLY];
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("auto") }));
+    on("session.info", () => ({ value: SESSION_INFO }));
+    on("process.run", () => ({ value: PROCESS_RESULT }));
+    on("fs.read", { path: REPLY_PATH }, () => {
+      return { value: replies.shift() ?? "" };
+    });
+    on("fs.remove", () => ({ value: undefined }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("fs.read", { path: /\/themes\/github-light\.json$/ }, () => {
+      return { value: LIGHT_THEME };
+    });
+    on("session.start", (_$, e) => ({ cwd: e.cwd }));
+    on("prompt.submit", (_$, e) => ({ text: e.text }));
+    await $.session.start({
+      cwd: "/",
+      surface: "terminal",
+      isInteractive: true,
+    });
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: "`a`", isFirstOfReply: true },
+    });
+    const drawnBeforeSubmit = await ui.drawn();
+
+    await $.prompt.submit({
+      text: "a",
+      wait: false,
+      origin: { kind: "composer" },
+    });
+
+    expect(drawnBeforeSubmit).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [{
+              type: "Text",
+              props: { color: "#000002", backgroundColor: "#111111" },
+              children: [
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+                "a",
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+              ],
+            }],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [{
+              type: "Text",
+              props: { color: "#000004", backgroundColor: "#eeeeee" },
+              children: [
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+                "a",
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+              ],
+            }],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+  });
+
+  test("[positive] テーマ設定がdarkのときセッションを開始しても端末の背景色を問い合わせない", async ($, on) => {
+    const calls: unknown[] = [];
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("session.info", () => ({ value: SESSION_INFO }));
+    on("process.run", (_$, e) => {
+      calls.push(e);
+
+      return { value: PROCESS_RESULT };
+    });
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("fs.read", { path: /\/themes\/github-light\.json$/ }, () => {
+      return { value: LIGHT_THEME };
+    });
+
+    on("session.start", (_$, e) => ({ cwd: e.cwd }));
+    await $.session.start({
+      cwd: "/",
+      surface: "terminal",
+      isInteractive: true,
+    });
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: "`a`", isFirstOfReply: true },
+    });
+
+    expect(await ui.drawn()).toEqual({
+      type: "Box",
+      props: { flexDirection: "row", marginTop: 1 },
+      children: [
+        {
+          type: "Box",
+          props: { flexShrink: 0 },
+          children: [{ type: "Text", children: ["⏺ "] }],
+        },
+        {
+          type: "Box",
+          props: { flexDirection: "column", flexGrow: 1 },
+          children: [{
+            type: "Text",
+            children: [{
+              type: "Text",
+              props: { color: "#000002", backgroundColor: "#111111" },
+              children: [
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+                "a",
+                { type: "Text", props: { dimColor: true }, children: ["`"] },
+              ],
+            }],
+          }],
+        },
+      ],
+      part: { plugin: PLUGIN_NAME },
+    });
+    expect(calls).toEqual([]);
+  });
+
+  test("[positive] テーマ設定をautoへ変更すると端末の背景色を問い合わせ明るい背景色なら表示済みの返信を明るいテーマで再描画する", async ($, on) => {
+    on("ui.render", ($, e) => {
+      const { Text } = $.ui.resolve(e);
+
+      return <Text>engine</Text>;
+    });
+    on("config.list", () => ({ value: toConfigRows("dark") }));
+    on("config.set", (_$, e) => ({ value: e.value }));
+    on("session.info", () => ({ value: SESSION_INFO }));
+    on("process.run", () => ({ value: PROCESS_RESULT }));
+    on("fs.read", { path: REPLY_PATH }, () => ({ value: LIGHT_REPLY }));
+    on("fs.remove", () => ({ value: undefined }));
+    on("fs.read", { path: THEME_PATH }, () => ({ value: THEME }));
+    on("fs.read", { path: /\/themes\/github-light\.json$/ }, () => {
+      return { value: LIGHT_THEME };
+    });
+    const ui = await $.ui.mount({
+      plugin: PLUGIN_NAME,
+      surface: "terminal",
+      component: "AssistantMessage",
+      requestId: "message",
+      props: { text: "`a`", isFirstOfReply: true },
+    });
+    await ui.drawn();
+
+    const result = await $.config.set({
+      key: "theme",
+      value: "auto",
+      previous: "dark",
+      provider: { plugin: "engine", tier: "core" },
+      origin: { kind: "composer" },
+    });
+
+    expect(result).toEqual({ value: "auto" });
     expect(await ui.drawn()).toEqual({
       type: "Box",
       props: { flexDirection: "row", marginTop: 1 },
