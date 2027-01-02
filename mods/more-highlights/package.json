@@ -24,7 +24,7 @@
     "@cffnpwr/tsconfig": "1.0.0",
     "@shikijs/vscode-textmate": "10.1.0",
     "@types/bun": "1.5.0",
-    "@typescript-eslint/parser": "8.77.0",
+    "@typescript-eslint/parser": "8.79.0",
     "@typescript/native": "npm:typescript@7.1.2",
     "eslint": "10.17.0",
     "globals": "17.15.1",
